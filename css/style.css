@@ -3,7 +3,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100..900;1,100..900&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Gemunu+Libre&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100..900;1,100..900&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Maname&display=swap');
 :root {
     /* Ceremonial Palette */
     --gold: #C9A84C;
@@ -237,24 +237,32 @@ h4 {
    NAVBAR
    ===================================================== */
 .navbar {
+    margin: 6px;
+    margin-top: 10px;
+    border-radius: 100px;
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     height: var(--nav-height);
     z-index: 1000;
-    background: linear-gradient(270deg, #f0f5f8ef 20%, #f5c43dd3 80%);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: transparent;
+
     border-bottom: 1px solid transparent;
     transition: border-color var(--t-mid), background var(--t-mid), box-shadow var(--t-mid);
+    transition: 1s;
     border-bottom-color: #ffd900da;
+
+    
 }
 
 .navbar.scrolled {
-    background: linear-gradient(270deg, #f3f3f3b3 20%, #fdc200bb 80%);
-    border-bottom-color: var(--cream-border);
+     transition: 1s;
+     margin: 12px;
+   border-bottom-color: var(--cream-border);
     box-shadow: var(--shadow-sm);
+     background: #ffa20091;
+  
 }
 
 .nav-inner {
@@ -306,7 +314,7 @@ h4 {
     padding: var(--s2) var(--s3);
     font-size: 1.1rem;
     font-weight: 500;
-    color: #664703;
+    color: #fefefd;
     border-radius: var(--r-md);
     transition: color var(--t-fast), background var(--t-fast);
     text-decoration: none;
@@ -331,25 +339,26 @@ h4 {
 
 /* Cart icon */
 .cart-btn {
-    position: relative;
-    background: none;
-    border: none;
-    padding: var(--s2);
-    color: var(--text-primary);
-    font-size: 1.3rem;
-    cursor: pointer;
-    transition: color var(--t-fast);
-    text-decoration: none;
     display: flex;
-    align-items: center;
-
-    /* Added */
-    transform-origin: top center;
-    will-change: transform;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #40414062;
+        color: #fff;
+        font-size: 1.05rem;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: background var(--t-fast), transform var(--t-fast);
 }
+    
 
 .cart-btn:hover {
-    color: var(--gold-dark);
+    background: #f58f00;
+    color: #fff;
+    transform: translateY(-1px);
+     transform: scale(1.08);
 }
 
 /* Attention animation */
@@ -486,12 +495,28 @@ h4 {
 
 /* Mobile menu */
 .nav-hamburger {
-    display: none;
-    background: none;
-    border: none;
-    padding: var(--s2);
-    font-size: 1.5rem;
-    color: var(--text-primary);
+    display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #40414062;
+        color: #fff;
+        font-size: 1.05rem;
+        border: none;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: background var(--t-fast), transform var(--t-fast);
+    }
+
+  
+
+.nav-hamburger:hover {
+    background: #741400;
+    color: #fff;
+    transform: translateY(-1px);
+     transform: scale(1.08);
 }
 
 
@@ -555,7 +580,7 @@ h4 {
 .hero {
     min-height: 100vh;
     padding-top: var(--nav-height);
-    background: linear-gradient(var(--gradient-angle), #001b09 0%, #5f4a1d 40%, #001238 100%);
+    background: rgb(70, 8, 0);
     display: flex;
     align-items: center;
     position: relative;
@@ -659,7 +684,8 @@ h4 {
 }
 
 .hero-title-si {
-    font-family: "Gemunu Libre", sans-serif;
+    font-family: "Maname", serif;
+    margin-top: -10px;
     font-size: clamp(1.5rem, 3.5vw, 2.25rem);
     color: #f0b400;
     font-weight: 800;
@@ -667,6 +693,7 @@ h4 {
     margin-bottom: var(--s2);
     line-height: .9;
     font-size: 45px;
+    text-align: center;
 }
 
 .hero-title-en {
@@ -1043,18 +1070,21 @@ h4 {
    CATEGORIES BAR
    ===================================================== */
 .categories-bar {
-    background: rgba(255, 255, 255, 0.472);
-    backdrop-filter: blur(0.5px) url(#lg-filter) blur(1px) saturate(1.5) brightness(1.1);
-    -webkit-backdrop-filter: blur(8px) saturate(1.8) brightness(1.15) contrast(1.05);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 .1px 10px #cbb175c4;
-    border-bottom: 1px solid var(--cream-border);
-    padding: var(--s4) 0;
-    position: sticky;
-    top: var(--nav-height);
-    z-index: 50;
-
+ 
+  
+  
+ 
+  border-bottom: 1px solid var(--cream-border);
+  padding: 5px;
+  position: sticky;
+  top: calc(100dvh - 64px);
+  z-index: 50;
+  border-radius: 100px;
+  margin: 10px;
+  overflow: hidden;
+  
 }
+
 
 .categories-bar::after {
     font-family: "Poppins", sans-serif;
@@ -1064,7 +1094,7 @@ h4 {
     right: 0;
 
     width: 55px;
-    height: 100%;
+    height:100%;
 
     transform: translateY(-50%);
 
@@ -1072,21 +1102,15 @@ h4 {
     align-items: center;
     justify-content: flex-end;
 
-    padding-right: 10px;
+    padding-right: 7px;
 
    
-    font-size: 32px;
+    font-size: 15px;
     font-weight: 300;
     line-height: 1;
 
     color: var(--gold-dark);
 
-    background: linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0),
-        rgba(255, 255, 255, 0.88) 55%,
-        rgba(255, 255, 255, 0.98)
-    );
 
     pointer-events: none;
     z-index: 5;
@@ -1105,66 +1129,34 @@ h4 {
         padding-right: 5px;
     }
 }
-
+lg-button a {
+    background: none;
+    text-decoration: none;
+    font-size: 12px;
+ width: fit-content;
+ height: fit-content;
+   
+}
+.categories-bar .container > :first-child {
+  margin-left: -20px;
+}
 
 .categories-bar .container {
     display: flex;
-    gap: var(--s3);
+    gap: 7px;
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     align-items: center;
-    padding-right: 2.5rem;
+    padding-right: -5px; 
+
 }
 
 .categories-bar .container::-webkit-scrollbar {
     display: none;
 }
 
-.cat-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s2);
-    padding: var(--s2) var(--s4);
-    border-radius: var(--r-full);
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-
-    border: 1px solid var(--cream-border);
-    cursor: pointer;
-
-    text-decoration: none;
-
-    flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(0.5px) url(#lg-filter) blur(1px) saturate(1.5) brightness(1.1);
-    -webkit-backdrop-filter: blur(8px) saturate(1.8) brightness(1.15) contrast(1.05);
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.15),
-        inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
-        inset 0 0 12px rgba(255, 255, 255, 0.2),
-        0 8px 32px rgba(0, 0, 0, 0.2);
-}
-
-.cat-chip:hover {
-    border-color: var(--gold-light);
-    color: var(--gold-dark);
-    background: var(--gold-bg);
-    transform: translateY(-1px);
-}
-
-.cat-chip.active {
-    background: var(--gold);
-    border-color: var(--gold);
-    color: #2C1810;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(201, 168, 76, 0.3);
-}
-
-.cat-chip i {
-    font-size: 0.9rem;
-}
 
 /* =====================================================
    PRODUCT CARDS
@@ -2290,8 +2282,8 @@ h4 {
    ===================================================== */
 .whatsapp-float {
     position: fixed;
-    bottom: var(--s8);
-    right: var(--s6);
+    bottom: 4.5rem;
+    right: .75rem;
     z-index: 900;
 
     width: 58px;
@@ -2971,7 +2963,7 @@ h4 {
 
     .categories-bar::after {
          width: 60px;
-        font-size: 30px;
+        font-size: 10px;
         padding-right: 8px;
     }
 }
@@ -3446,8 +3438,8 @@ h4 {
         visibility .45s;
 
     z-index: 999;
-    border-radius: 20px;
-    margin: 15px;
+    border-radius: 30px;
+    margin: 20px;
 }
 
 .nav-drawer.open {
