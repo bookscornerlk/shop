@@ -36,11 +36,13 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://bookscorner.lk/css/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://bookscorner.lk/css/swiper-bundle.min.css">
-    <link rel="stylesheet" href="https://bookscorner.lk/css/style.css">
+    <link rel="stylesheet" href="css/style.css">
     <link rel="icon" type="image/png" href="https://bookscorner.lk/images/favicon.png">
     <link rel="alternate" hreflang="si" href="https://bookscorner.lk">
     <link rel="alternate" hreflang="en" href="https://bookscorner.lk">
     <link rel="alternate" hreflang="x-default" href="https://bookscorner.lk">
+
+
 
     <script type="application/ld+json">
         {
@@ -741,6 +743,8 @@
     <script
         type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Books Corner Akuru Kiyaweema","url":"https://bookscorner.lk/","logo":"https://bookscorner.lk/images/favicon.png","sameAs":["https://www.facebook.com/bookscornerLK/","https://www.instagram.com/bookscornerLK/"],"contactPoint":{"@type":"ContactPoint","telephone":"+94761909344","contactType":"customer service","availableLanguage":["Sinhala","English"]}}</script>
     <script>window.BC = { base: '', siteUrl: 'https://bookscorner.lk/' };</script>
+
+    <script type="module" src="https://liquidglass.dev/lib/components.js"></script>
 </head>
 
 <body>
@@ -768,6 +772,8 @@
                 For little minds & big dreams
             </div>
 
+
+
             <div class="bc-loader-line">
                 <span></span>
             </div>
@@ -780,20 +786,23 @@
 ===================================================== -->
 
     <!-- NAVBAR -->
-    <nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+    <lg-panel radius="50" tone="tinted" class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
         <div class="container nav-inner">
             <a href="https://bookscorner.lk/" class="nav-logo" aria-label="Books Corner Home">
                 <img id="logo" alt="#1 Akuru Kiyaweema Packages & Books in Sri Lanka"
                     src="https://bookscorner.lk/src/Untitled-1.png">
             </a>
 
-            <div class="nav-links" role="list">
-                <a href="" class="nav-link active">Home</a>
-                <a href="products" class="nav-link ">Products</a>
-                <a href="stationery" class="nav-link">Stationery</a>
-                <a href="album" class="nav-link ">Happy Customers</a>
-                <a href="contact-us" class="nav-link ">Contact</a>
-            </div>
+
+
+
+            <lg-navbar class="nav-links" role="list">
+                <a href="">Home</a>
+                <a href="products">Products</a>
+                <a setCurrent(i) href="stationery">Stationery</a>
+                <a href="album">Happy Customers</a>
+                <a href="contact-us">Contact</a>
+            </lg-navbar>
 
             <div class="nav-actions">
                 <!-- WhatsApp full button (desktop) -->
@@ -820,10 +829,11 @@
                 <i class="bi bi-list"></i>
             </button>
         </div>
-    </nav>
+    </lg-panel>
 
     <!-- MOBILE DRAWER -->
     <div class="nav-drawer" id="navDrawer" role="dialog" aria-label="Mobile menu">
+
         <button class="nav-close-btn" id="navCloseBtn" aria-label="Close menu">×</button>
         <a href="" class="nav-link">Home</a>
         <a href="products" class="nav-link">Products</a>
@@ -834,9 +844,13 @@
             style="margin-top:0.5rem;justify-content:center">
             <i class="bi bi-whatsapp"></i> Order on WhatsApp
         </a>
+
     </div>
 
+
+
     <main id="main-content">
+
 
         <!-- ══════════════════════════════════════════════════════
      HERO
@@ -861,30 +875,28 @@
                 <span class="hp" style="--x:90%; --y:60%; --s:6px;  --d:0.8s; --dur:5s"></span>
                 <span class="hp" style="--x:68%; --y:92%; --s:4px;  --d:2.8s; --dur:9s"></span>
             </div>
+
             <div class="container hero-inner">
+                <img src="" alt="">
                 <div class="hero-content">
-                    <div class="hero-eyebrow">
-                        <i class="bi bi-stars"></i>
-                        A place that everyone knows
-                    </div>
-                    <h1 style=" font-family: 'Outfit', serif;   text-shadow:
-    0 0 1px #fff,
-    0 0 3px #fff,
-    0 0 24px #ffc400,
-    0 0 42px #ff9100;
-  " class="hero-title-en">BOOKS CORNER ✨</h1>
-                    <p class="hero-title-si si">අකුරු කියවීමේ නැකතට <br> <strong id="strong1"
+                    
+                    
+                    <p class="hero-title-si si">අකුරු කියවීමේ නැකතට<br> <strong id="strong1"
                             style="font-size: 50px; color: #ff8800;"> මහ ගෙදර </strong></p>
                     <h1 class="hero-title-en">For the first and <br> most important one 🌞</h1>
                     <p class="hero-subtitle"> Get the all needs for the "First Letter Ceremony" at a decent price from a
                         well known place...
                         <br> "අකුරු කියවීමේ නැකත" සඳහා අවශ්‍ය සියලුම දේ විශ්වාසවන්ත ස්ථානයකින් සාධාරණ මිලකට ලබා ගන්න...
                     </p>
+
+
+
                     <div class="hero-actions">
                         <a href="products/" class="btn btn-gold btn-lg">
                             <i class="bi bi-box-seam"></i> Order Online
                         </a>
-                        <a href="tracking/" rel="noopener" class="btn btn-outline-light btn-lg">
+                        <a radius="65" refraction="30" x="60" y="45" href="tracking/" rel="noopener"
+                            class="btn btn-outline-light btn-lg">
                             Track Your Order
                         </a>
                     </div>
@@ -906,6 +918,7 @@
 
                 <div class="hero-visual" aria-hidden="true">
                     <center>
+
                         <div class="hero-polaroids" id="heroPolaroids">
                             <div class="polaroid pos-1">
                                 <div class="polaroid-photo">
@@ -1112,34 +1125,34 @@
         <!-- ══════════════════════════════════════════════════════
      CATEGORIES BAR
 ══════════════════════════════════════════════════════ -->
-        <div class="categories-bar" aria-label="Product categories">
-            <div class="container">
-                <a href="" class="cat-chip active">
-                    <i class="bi-grid"></i>
-                    Home </a>
-                <a href="products" class="cat-chip">
+        <lg-panel radius="100" blur="10" class="categories-bar" aria-label="Product categories" >
+            <div class="container" >
+                <lg-button tone="tinted"><a href="">
+                        <i class="bi-grid"></i>
+                        Home </a></lg-button>
+                <lg-button><a href="products" >
                     <i class="bi bi-grid-3x3-gap"></i> All
-                </a>
-                <a href="akuru-kiyaweeme-kattala" class="cat-chip">
-                    <i class="bi-box2-heart"></i>Akuru Kiyaweeme Kattala </a>
-                <a href="essentials" class="cat-chip">
+                </a></lg-button>
+                <lg-button><a href="akuru-kiyaweeme-kattala" >
+                    <i class="bi-box2-heart"></i>Akuru Kiyaweeme Kattala </a></lg-button>
+                <lg-button><a href="essentials" >
                     <i class="bi-chat-square-heart"></i>
-                    Essentials </a>
-                <a href="book-packages" class="cat-chip">
+                    Essentials </a></lg-button>
+                <lg-button><a href="book-packages">
                     <i class="bi-book"></i>
-                    Book Packages </a>
-                <a href="stationery" class="cat-chip">
+                    Book Packages </a></lg-button>
+                <lg-button><a href="stationery">
                     <i class="bi-card-checklist"></i>
-                    Stationery </a>
-                <a href="toys&puzzles" class="cat-chip">
+                    Stationery </a></lg-button>
+                <lg-button><a href="toys&puzzles">
                     <i class="bi-puzzle"></i>
-                    Toys & Puzzles </a>
-                <a href="kids&school-essentials" class="cat-chip">
+                    Toys & Puzzles </a></lg-button>
+                <lg-button><a href="kids&school-essentials">
                     <i class="bi bi-backpack"></i>
-                    Kids & School Essentials </a>
+                    Kids & School Essentials </a></lg-button>
 
             </div>
-        </div>
+        </lg-panel>
 
         <!-- ══════════════════════════════════════════════════════
      FEATURED PACKAGES CAROUSEL
@@ -1782,7 +1795,13 @@
         })();
     </script>
 
+    <script type="module">
+        import { createGlassRenderer } from 'https://liquidglass.dev/lib/glass-webgl.js';
 
+        const renderer = createGlassRenderer(canvasOverVideo, video);
+        renderer.setLenses([{ x: 24, y: 200, width: 56, height: 56, radius: 28, refraction: 14 }]);
+        renderer.start();
+    </script>
 
 
 </body>
