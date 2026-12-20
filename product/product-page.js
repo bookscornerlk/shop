@@ -345,136 +345,190 @@ async function loadSingleProduct() {
                 : 0;
 
 
-        // ====================================================
-        // Main Product
-        // ====================================================
+       
+// ====================================================
+// MAIN PRODUCT — PREMIUM WARM MINIMAL DESIGN
+// ====================================================
 
-        productWrapper.innerHTML = `
+productWrapper.innerHTML = `
 
-            <div
-                class="product-page-card swiper-slide featured-slide"
-                style="
-                    background:
-                    linear-gradient(
-                        130deg,
-                        #644100 5%,
-                        #100018 15%,
-                        #080018 80%,
-                        #645a00 100%
-                    );
-                    margin-top:2rem;
-                "
-            >
+    <section class="bc-product-view">
+
+        <!-- PRODUCT IMAGE -->
+        <div class="bc-product-visual">
+
+            <div class="bc-product-image-shell">
 
                 ${
                     hasDiscount
-                        ? `
-                            <span class="discount-label">
-                                ${discount}% OFF
-                            </span>
-                          `
-                        : ""
+                    ? `<span class="bc-product-discount">${discount}% OFF</span>`
+                    : ""
                 }
 
+                <img
+                    class="bc-product-image"
+                    src="${esc(product.image)}"
+                    alt="${esc(product.nameEn)}"
+                >
 
-                <div class="featured-slide-img">
-
-                    <img
-                        class="productPageImg"
-                        src="${esc(product.image)}"
-                        alt="${esc(product.nameEn)}"
-                        style="border-radius:10px"
-                    >
-
-                </div>
-
-
-                <div class="featured-slide-body">
-
-                    <div class="featured-slide-cat">
-                        ${esc(product.category)}
-                    </div>
-
-
-                    <div class="featured-slide-name">
-                        ${esc(product.nameEn)}
-                    </div>
-
-
-                    <div
-                        class="product-detail-name-si si"
-                        style="
-                            color:#aaa;
-                            margin-top:4px;
-                        "
-                    >
-                        ${esc(product.nameSi)}
-                    </div>
-
-
-                    <div
-                        class="featured-slide-price"
-                        style="margin-top:15px;"
-                    >
-
-                        Rs.
-                        ${product.price.toLocaleString()}
-
-                        ${
-                            hasDiscount
-                                ? `
-                                    <span
-                                        class="price-old"
-                                        style="
-                                            margin-left:10px;
-                                            text-decoration:line-through;
-                                            opacity:.7;
-                                        "
-                                    >
-                                        Rs.
-                                        ${oldPrice.toLocaleString()}
-                                    </span>
-                                  `
-                                : ""
-                        }
-
-                    </div>
-
-
-                    <div
-                        class="product-actions"
-                        style="margin-top:25px;"
-                    >
-
-                        <button
-                            class="btn btn-gold btn-sm"
-                            data-add-cart
-                            data-id="${esc(product.id)}"
-                            data-name-en="${esc(product.nameEn)}"
-                            data-name-si="${esc(product.nameSi)}"
-                            data-price="${product.price}"
-                            data-image="${esc(product.image)}"
-                            data-slug="${esc(product.slug)}"
-                        >
-
-                            <i class="bi bi-bag-plus"></i>
-
-                            Add to Cart
-
-                        </button>
-
-                    </div>
-
+                <div class="bc-image-brand">
+                    <span>BOOKS</span>
+                    <span>CORNER</span>
                 </div>
 
             </div>
 
-            <hr
-                style="
-                    margin:3rem 0;
-                    border-color:rgba(255,255,255,.1);
-                "
-            >
+            <div class="bc-image-caption">
+                <span>BOOKS CORNER COLLECTION</span>
+                <span>NO. ${esc(product.id)}</span>
+            </div>
+
+        </div>
+
+
+        <!-- PRODUCT INFORMATION -->
+        <div class="bc-product-info">
+
+            <div class="bc-product-eyebrow">
+                <span class="bc-eyebrow-dot"></span>
+                ${esc(product.category || "COLLECTION")}
+            </div>
+
+
+            <h1 class="bc-product-title">
+                ${esc(product.nameEn)}
+            </h1>
+
+
+            <p class="bc-product-title-si si">
+                ${esc(product.nameSi)}
+            </p>
+
+
+            <div class="bc-product-divider"></div>
+
+
+            <!-- PRICE -->
+            <div class="bc-price-area">
+
+                <div class="bc-price-label">
+                    SPECIAL PRICE
+                </div>
+
+                <div class="bc-price-row">
+
+                    <span class="bc-current-price">
+                        Rs. ${product.price.toLocaleString()}
+                    </span>
+
+                    ${
+                        hasDiscount
+                        ? `
+                            <span class="bc-old-price">
+                                Rs. ${oldPrice.toLocaleString()}
+                            </span>
+                        `
+                        : ""
+                    }
+
+                </div>
+
+                ${
+                    hasDiscount
+                    ? `
+                        <span class="bc-saving-text">
+                            You save Rs.
+                            ${(oldPrice - product.price).toLocaleString()}
+                        </span>
+                    `
+                    : ""
+                }
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <div class="bc-product-description">
+
+                <h3>About this product</h3>
+
+                <p>
+                    ${
+                        product.description
+                        ? esc(product.description)
+                        : `Discover ${esc(product.nameEn)} at Books Corner.`
+                    }
+                </p>
+
+            </div>
+
+
+            <!-- PRODUCT DETAILS -->
+            <div class="bc-product-meta">
+
+                <div class="bc-meta-item">
+                    <span class="bc-meta-icon">
+                        <i class="bi bi-bookmark-check"></i>
+                    </span>
+
+                    <div>
+                        <strong>Books Corner</strong>
+                        <small>Carefully selected</small>
+                    </div>
+                </div>
+
+                <div class="bc-meta-item">
+                    <span class="bc-meta-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </span>
+
+                    <div>
+                        <strong>Product ID</strong>
+                        <small>#${esc(product.id)}</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ADD TO CART -->
+            <div class="bc-product-actions">
+
+                <button
+                    class="bc-add-cart-btn"
+                    data-add-cart
+                    data-id="${esc(product.id)}"
+                    data-name-en="${esc(product.nameEn)}"
+                    data-name-si="${esc(product.nameSi)}"
+                    data-price="${product.price}"
+                    data-image="${esc(product.image)}"
+                    data-slug="${esc(product.slug)}"
+                >
+
+                    <span class="bc-cart-btn-icon">
+                        <i class="bi bi-bag-plus"></i>
+                    </span>
+
+                    <span>Add to Cart</span>
+
+                    <i class="bi bi-arrow-up-right bc-cart-arrow"></i>
+
+                </button>
+
+                <p class="bc-cart-note">
+                    <i class="bi bi-shield-check"></i>
+                    Add this item to your shopping bag.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="bc-product-bottom-line"></div>
+
+
 
         `;
 
