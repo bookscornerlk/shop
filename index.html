@@ -876,13 +876,31 @@
                 <span class="hp" style="--x:68%; --y:92%; --s:4px;  --d:2.8s; --dur:9s"></span>
             </div>
 
+            <div class="sinhala-float" aria-hidden="true">
+                <span>අ</span>
+                <span>ක</span>
+                <span>ආ</span>
+                <span>ම</span>
+                <span>ස</span>
+                <span>ග</span>
+                <span>ඉ</span>
+                <span>න</span>
+                <span>ච</span>
+                <span>ප</span>
+                <span>ල</span>
+                <span>ර</span>
+            </div>
+
             <div class="container hero-inner">
                 <img src="" alt="">
                 <div class="hero-content">
-                    
-                    
-                    <p class="hero-title-si si">අකුරු කියවීමේ නැකතට<br> <strong id="strong1"
-                            style="font-size: 50px; color: #ff8800;"> මහ ගෙදර </strong></p>
+
+
+                    <h1 class="hero-title-si si">
+                        <span id="typingFirst"></span><br>
+                        <strong id="strong1" style="font-size: 50px; color: #ff8800;">මහ ගෙදර</strong>
+                        
+                    </h1>
                     <h1 class="hero-title-en">For the first and <br> most important one 🌞</h1>
                     <p class="hero-subtitle"> Get the all needs for the "First Letter Ceremony" at a decent price from a
                         well known place...
@@ -1125,34 +1143,35 @@
         <!-- ══════════════════════════════════════════════════════
      CATEGORIES BAR
 ══════════════════════════════════════════════════════ -->
-        <lg-panel radius="100" blur="10" class="categories-bar" aria-label="Product categories" >
-            <div class="container" >
-                <lg-button tone="tinted"><a href="">
-                        <i class="bi-grid"></i>
-                        Home </a></lg-button>
-                <lg-button><a href="products" >
+        <div radius="100" blur="10" class="categories-bar" aria-label="Product categories">
+            <div class="container">
+                <a href="../" class="cat-chip active">
+                    <i class="bi-grid"></i>
+                    Home </a>
+                <a href="https://bookscorner.lk/products" class="cat-chip ">
                     <i class="bi bi-grid-3x3-gap"></i> All
-                </a></lg-button>
-                <lg-button><a href="akuru-kiyaweeme-kattala" >
-                    <i class="bi-box2-heart"></i>Akuru Kiyaweeme Kattala </a></lg-button>
-                <lg-button><a href="essentials" >
+                </a>
+                <a href="https://bookscorner.lk/akuru-kiyaweeme-kattala" class="cat-chip">
+                    <i class="bi-box2-heart"></i> Akuru Kiyaweeme Kattala </a>
+                <a href="https://bookscorner.lk/essentials" class="cat-chip">
                     <i class="bi-chat-square-heart"></i>
-                    Essentials </a></lg-button>
-                <lg-button><a href="book-packages">
+                    Essentials </a>
+                <a href="https://bookscorner.lk/book-packages" class="cat-chip">
                     <i class="bi-book"></i>
-                    Book Packages </a></lg-button>
-                <lg-button><a href="stationery">
+                    Book Packages </a>
+                <a href="https://bookscorner.lk/stationery" class="cat-chip">
                     <i class="bi-card-checklist"></i>
-                    Stationery </a></lg-button>
-                <lg-button><a href="toys&puzzles">
+                    Stationery </a>
+                <a href="https://bookscorner.lk/toys&puzzles" class="cat-chip">
                     <i class="bi-puzzle"></i>
-                    Toys & Puzzles </a></lg-button>
-                <lg-button><a href="kids&school-essentials">
+                    Toys & Puzzles </a>
+                <a href="https://bookscorner.lk/kids&school-essentials" class="cat-chip">
                     <i class="bi bi-backpack"></i>
-                    Kids & School Essentials </a></lg-button>
+                    Kids & School Essentials </a>
+
 
             </div>
-        </lg-panel>
+        </div>
 
         <!-- ══════════════════════════════════════════════════════
      FEATURED PACKAGES CAROUSEL
@@ -1793,6 +1812,31 @@
             setTimeout(revealVisibleElements, 1000);
 
         })();
+
+        const firstText = "අකුරු කියවීමේ නැකතට";
+       
+
+        const firstElement = document.getElementById("typingFirst");
+        
+
+        const segmenter = new Intl.Segmenter("si", {
+            granularity: "grapheme"
+        });
+
+        const firstChars = [...segmenter.segment(firstText)].map(x => x.segment);
+       
+        let firstIndex = 0;
+       
+
+        function typeFirst() {
+            if (firstIndex < firstChars.length) {
+                firstElement.textContent += firstChars[firstIndex++];
+                setTimeout(typeFirst, 150);
+            } 
+        }
+
+
+        typeFirst();
     </script>
 
     <script type="module">
