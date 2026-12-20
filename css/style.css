@@ -4609,3 +4609,8 @@ section:not(.hero)::before {
     }
 
 }
+
+#productsHeading{
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 50px !important
+}
