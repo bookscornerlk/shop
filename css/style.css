@@ -90,7 +90,6 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    transition: all 0.3s ease-in-out
 }
 
 html {
@@ -104,7 +103,7 @@ body {
     font-size: 16px;
     line-height: 1.65;
     color: var(--text-primary);
-    background: #ffffff3d;
+    background: #f7a73723;
     -webkit-font-smoothing: antialiased;
     max-width: 100%;
     overflow-x: clip;
@@ -174,7 +173,7 @@ button {
 }
 
 .section-sm {
-    padding: var(--s12) 0;
+    padding:  0;
 
 }
 
@@ -599,6 +598,100 @@ h4 {
 }
 
 
+/* Sinhala Floating Letters - Hero Only */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+
+/* ======================================
+   BOOKS CORNER - LARGE SINHALA FLOATING
+====================================== */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.sinhala-float {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.sinhala-float span {
+    position: absolute;
+    display: block;
+
+    font-family: "Noto Sans Sinhala", sans-serif;
+    font-size: clamp(65px, 10vw, 115px);
+    font-weight: 800;
+
+    color: #ffd34a;
+    opacity: 0.20;
+
+    text-shadow: 0 0 30px rgba(255, 190, 30, 0.35);
+
+    animation: floatSinhala 10s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+/* Letter positions */
+.sinhala-float span:nth-child(1)  { left: 5%; top: 12%; animation-delay: -2s; }
+.sinhala-float span:nth-child(2)  { left: 80%; top: 15%; animation-delay: -5s; }
+.sinhala-float span:nth-child(3)  { left: 20%; top: 40%; animation-delay: -3s; }
+.sinhala-float span:nth-child(4)  { left: 88%; top: 55%; animation-delay: -6s; }
+.sinhala-float span:nth-child(5)  { left: 8%; top: 72%; animation-delay: -4s; }
+.sinhala-float span:nth-child(6)  { left: 72%; top: 80%; animation-delay: -1s; }
+.sinhala-float span:nth-child(7)  { left: 45%; top: 10%; animation-delay: -7s; }
+.sinhala-float span:nth-child(8)  { left: 58%; top: 45%; animation-delay: -3s; }
+.sinhala-float span:nth-child(9)  { left: 90%; top: 32%; animation-delay: -8s; }
+.sinhala-float span:nth-child(10) { left: 35%; top: 85%; animation-delay: -2s; }
+.sinhala-float span:nth-child(11) { left: 3%; top: 48%; animation-delay: -6s; }
+.sinhala-float span:nth-child(12) { left: 65%; top: 25%; animation-delay: -4s; }
+
+/* Floating animation */
+@keyframes floatSinhala {
+    0% {
+        transform: translate3d(0, 20px, 0) rotate(-15deg);
+    }
+
+    50% {
+        transform: translate3d(15px, -30px, 0) rotate(5deg);
+    }
+
+    100% {
+        transform: translate3d(-10px, -65px, 0) rotate(15deg);
+    }
+}
+
+/* Keep hero content above letters */
+.hero-inner {
+    position: relative;
+    z-index: 2;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+    .sinhala-float span {
+        font-size: 58px;
+        opacity: 0.16;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .sinhala-float span {
+        animation: none;
+    }
+}
+
+
 
 
 .hero::before {
@@ -686,15 +779,29 @@ h4 {
 .hero-title-si {
     font-family: "Maname", serif;
     margin-top: -10px;
-    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+    margin-bottom: 30px;
+    font-size: clamp(2rem, 4vw, 45px);
     color: #f0b400;
-    font-weight: 800;
-    line-height: 1.4;
-    margin-bottom: var(--s2);
-    line-height: .9;
-    font-size: 45px;
+    font-weight: 700;
+    line-height: 1.35;
     text-align: center;
 }
+
+/* Keep the highlighted Sinhala phrase steady after typing finishes. */
+#strong1 {
+    display: inline-block;
+    white-space: nowrap;
+    margin-top: 0;
+    padding-right: 0;
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible;
+}
+
+
+
+
+
 
 .hero-title-en {
     font-family: "Playfair Display", serif;
@@ -702,7 +809,8 @@ h4 {
     font-weight: 700;
     line-height: 1.15;
     color: #fff;
-    margin-bottom: var(--s5);
+    margin-bottom: 40px;
+    text-align: center;
 
 }
 
@@ -953,7 +1061,7 @@ h4 {
     background: #ffc400cb;
     color: #2C1810;
     border-color: var(--gold);
-    backdrop-filter: 10px;
+    backdrop-filter: blur(10px);
 }
 
 .btn-gold:hover {
@@ -1072,16 +1180,18 @@ h4 {
 .categories-bar {
  
   
-  
+  background: #f2f1f191;
  
   border-bottom: 1px solid var(--cream-border);
   padding: 5px;
   position: sticky;
-  top: calc(100dvh - 64px);
+  top: calc(100dvh - 60px);
   z-index: 50;
   border-radius: 100px;
-  margin: 10px;
+  margin: 12px 12px 10px 12px;
   overflow: hidden;
+  max-width: fit-content;
+  backdrop-filter: blur(5px);
   
 }
 
@@ -1105,15 +1215,15 @@ h4 {
     padding-right: 7px;
 
    
-    font-size: 15px;
+    font-size: 25px;
     font-weight: 300;
-    line-height: 1;
+    line-height: 10;
 
     color: var(--gold-dark);
 
 
     pointer-events: none;
-    z-index: 5;
+    z-index: 50;
 
     animation: categoryScrollHint 2.2s ease-in-out infinite;
 }
@@ -1129,16 +1239,30 @@ h4 {
         padding-right: 5px;
     }
 }
-lg-button a {
+
+
+.cat-chip  {
     background: none;
     text-decoration: none;
     font-size: 12px;
  width: fit-content;
  height: fit-content;
+   border: none;
+   background: #f8f8f874;
+  white-space: nowrap;
+  padding: 10px 15px 10px 15px;
+  /* margin-left removed: the original value was invalid CSS. */
+  border-radius: 30px;
+}
+
+.cat-chip.active   {
+    background: rgb(255, 187, 0);
+    
    
 }
+
 .categories-bar .container > :first-child {
-  margin-left: -20px;
+  margin-left: -10px;
 }
 
 .categories-bar .container {
@@ -1149,7 +1273,7 @@ lg-button a {
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     align-items: center;
-    padding-right: -5px; 
+    padding-right: 5px; 
 
 }
 
@@ -1171,7 +1295,7 @@ lg-button a {
     position: relative;
     background: var(--white);
     border: 1px solid var(--cream-border);
-    border-radius: var(--r-lg);
+    border-radius: 25px;
     overflow: hidden;
     transition: transform var(--t-mid), box-shadow var(--t-mid), border-color var(--t-mid);
     display: flex;
@@ -2283,18 +2407,18 @@ lg-button a {
 .whatsapp-float {
     position: fixed;
     bottom: 4.5rem;
-    right: .75rem;
+    right:1rem;
     z-index: 900;
 
-    width: 58px;
-    height: 58px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
 
     display: flex;
     align-items: center;
     justify-content: center;
-
-    background: linear-gradient(180deg, #0d893b 0%, #02521f 100%);
+    backdrop-filter: blur(5px);
+    background: linear-gradient(180deg, #0d893ac3 0%, #02521fbc 100%);
     color: #fff;
     text-decoration: none;
     font-size: 1.6rem;
@@ -2548,7 +2672,7 @@ lg-button a {
     padding: var(--s16) 0;
     margin: 10px;
 
-    border-radius: 20px;
+    border-radius: 35px 35px 30px 30px ;
 }
 
 .page-header h1 {
@@ -2715,6 +2839,8 @@ lg-button a {
         gap: var(--s1);
         margin-left: auto;
     }
+
+   
 
     .nav-link {
         padding: var(--s3) var(--s3);
@@ -2963,7 +3089,7 @@ lg-button a {
 
     .categories-bar::after {
          width: 60px;
-        font-size: 10px;
+        font-size: 30px;
         padding-right: 8px;
     }
 }
@@ -4454,3 +4580,257 @@ section:not(.hero)::before {
     }
 
 }
+
+
+/* Final safeguards for the hero typing text */
+.hero-title-si, .hero-title-si #strong1 {
+    animation: none;
+    opacity: 1;
+}
+
+/* FIX: Keep hero text and visual side-by-side on desktop */
+@media (min-width: 1025px) {
+    .hero-inner {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 40px !important;
+    }
+
+    .hero-content {
+        grid-column: 1;
+        align-self: center;
+    }
+
+    .hero-visual {
+        grid-column: 2;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        align-self: center;
+        margin-top: 0 !important;
+    }
+}
+
+/* Keep stacked layout on smaller screens */
+@media (max-width: 1024px) {
+    .hero-inner {
+        grid-template-columns: 1fr !important;
+    }
+
+    .hero-visual {
+        grid-column: 1;
+    }
+}
+
+
+
+/* =========================================
+   PREMIUM PRODUCT CARD ANIMATION
+========================================= */
+
+.product-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition:
+        transform 0.55s cubic-bezier(.2,.8,.2,1),
+        box-shadow 0.55s ease,
+        border-color 0.4s ease;
+    will-change: transform;
+}
+
+/* Card Hover */
+.product-card:hover {
+    transform: translateY(-9px);
+    box-shadow: 0 22px 45px rgba(0,0,0,0.12);
+    border-color: rgba(212, 166, 55, 0.35);
+}
+
+/* Product Image */
+.product-card > a {
+    display: block;
+    overflow: hidden;
+    position: relative;
+}
+
+.product-card > a img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    transition: transform 0.85s cubic-bezier(.2,.8,.2,1);
+}
+
+.product-card:hover > a img {
+    transform: scale(1.09);
+}
+
+/* Image overlay */
+.product-card > a::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(0,0,0,0.09)
+    );
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+}
+
+.product-card:hover > a::after {
+    opacity: 1;
+}
+
+/* Product Details */
+.product-card-body {
+    position: relative;
+    z-index: 1;
+    padding: 16px;
+    transition: transform 0.5s cubic-bezier(.2,.8,.2,1);
+}
+
+.product-card:hover .product-card-body {
+    transform: translateY(-3px);
+}
+
+/* Category */
+.product-card-cat {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin-bottom: 8px;
+}
+
+/* Product Name */
+.product-card-name,
+.product-card-name-si {
+    transition: color 0.3s ease;
+}
+
+.product-card:hover .product-card-name {
+    color: #b88920;
+}
+
+/* Price */
+.product-card-price {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.price-current {
+    font-weight: 800;
+    transition: color 0.3s ease;
+}
+
+.product-card:hover .price-current {
+    color: #b88920;
+}
+
+.price-old {
+    opacity: 0.5;
+    font-size: 0.85em;
+}
+
+/* Add to Cart */
+.product-card-actions {
+    margin-top: 14px;
+}
+
+.btn-add-cart {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease,
+        background 0.35s ease;
+}
+
+.btn-add-cart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.13);
+}
+
+.btn-add-cart:active {
+    transform: scale(0.96);
+}
+
+/* Discount Badge */
+.discount-label {
+    position: absolute;
+    z-index: 3;
+    top: 12px;
+    left: 12px;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Reveal Animation */
+.product-card {
+    opacity: 0;
+    transform: translateY(22px);
+}
+
+.product-card.card-reveal {
+    opacity: 1;
+    transform: translateY(0);
+    animation: productReveal 0.65s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes productReveal {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile */
+@media (hover: none) {
+    .product-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .product-card:hover > a img {
+        transform: none;
+    }
+
+    .product-card:hover .product-card-body {
+        transform: none;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .product-card,
+    .product-card *,
+    .product-card::before,
+    .product-card::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
