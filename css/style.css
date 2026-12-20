@@ -4614,3 +4614,15 @@ section:not(.hero)::before {
     font-family: "Bebas Neue", sans-serif;
     font-size: 50px !important
 }
+#productsHeading{
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 45px !important
+}
+
+article:last-child, article:nth-last-child(2) {
+    margin-bottom: 100px
+}
+
+article:nth-last-child(2) {
+    max-height: fit-content;
+}
