@@ -4626,3 +4626,11 @@ article:last-child, article:nth-last-child(2) {
 article:nth-last-child(2) {
     max-height: fit-content;
 }
+
+article:nth-last-child(3) {
+    max-height: fit-content;
+}
+
+article:nth-last-child(4) {
+    max-height: fit-content;
+}
