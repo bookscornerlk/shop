@@ -34,7 +34,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://bookscorner.lk/css/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://bookscorner.lk/css/swiper-bundle.min.css">
-    <link rel="stylesheet" href="https://bookscorner.lk/css/style.css">
+    <link rel="stylesheet" href="/css/style.css">
     <link rel="icon" type="image/png" href="https://bookscorner.lk/images/favicon.png">
     <link rel="alternate" hreflang="si" href="https://bookscorner.lk/stationery">
     <link rel="alternate" hreflang="en" href="https://bookscorner.lk/stationery">
@@ -42,6 +42,7 @@
     <script
         type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Books Corner Akuru Kiyaweema","url":"https://bookscorner.lk/","logo":"https://bookscorner.lk/images/favicon.png","sameAs":["https://www.facebook.com/bookscornerLK/","https://www.instagram.com/bookscornerLK/"],"contactPoint":{"@type":"ContactPoint","telephone":"+94761909344","contactType":"customer service","availableLanguage":["Sinhala","English"]}}</script>
 
+    <script type="module" src="https://liquidglass.dev/lib/components.js"></script>
     <style>
         /* ================================
        SCROLL REVEAL ANIMATIONS
@@ -502,14 +503,13 @@
                 </div>
             </a>
 
-            <div class="nav-links" role="list">
-                <a href="../" class="nav-link">Home</a>
-                <a href="https://bookscorner.lk/products/" class="nav-link active">Products
-                </a>
-                <a href="https://bookscorner.lk/stationery" class="nav-link">Stationery</a>
-                <a href="https://bookscorner.lk/album" class="nav-link ">Happy Customers</a>
-                <a href="https://bookscorner.lk/contact-us" class="nav-link ">Contact</a>
-            </div>
+            <lg-navbar class="nav-links" role="list">
+                <a href="./">Home</a>
+                <a href="products" aria-current="page">Products</a>
+                <a setCurrent(i) href="stationery">Stationery</a>
+                <a href="album">Happy Customers</a>
+                <a href="contact-us">Contact</a>
+            </lg-navbar>
 
             <div class="nav-actions">
                 <!-- WhatsApp full button (desktop) -->
@@ -560,7 +560,23 @@
                 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="breadcrumb-sep"
                         aria-hidden="true">›</span><span>All Products</span></nav>
                 <h1>All Products</h1>
+                
             </div>
+             <div class="bc-search-wrap">
+                    <div class="bc-search-box">
+                        <i class="bi bi-search"></i>
+
+                        <input type="search" id="bcProductSearch" placeholder="Search books and products..."
+                            autocomplete="off">
+
+                        <button type="button" id="bcSearchClear">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </div>
+
+                    <p id="bcSearchStatus">Find your favourite books and products</p>
+                </div>
+
         </div>
 
         <!-- Categories bar -->
@@ -597,6 +613,8 @@
 
 
                 <!-- Products grid -->
+
+               
                 <!-- Auto Genarating Cards -->
                 <div class="products-grid" id="productsGridContainer" data-root="" data-category=""></div>
                 <!-- Auto Genarating Cards -->
@@ -723,7 +741,7 @@
             var base = (window.BC && window.BC.base) || "";
             function esc(s) { var d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
             function buildCard(p) {
-                var badge = p.is_featured ? "<span class=\"product-card-badge featured\">⭐ Featured</span>" : (p.has_sale ? "<span class=\"product-card-badge\">Sale</span>" : "");
+                var badge = p.is_featured ? "<span class=\"product-card-badge featured\">⭐ Featured</span>" : (p.has_sale ? " <span span class=\"product-card-badge\">Sale</span>" : "");
                 var orig = p.orig_fmt ? "<span class=\"price-original\">" + esc(p.orig_fmt) + "</span>" : "";
                 return "<a href=\"" + p.url + "\" class=\"product-card-img\">" + badge + "<img src=\"" + p.image_url + "\" alt=\"" + esc(p.name_en) + "\" loading=\"lazy\"></a>" +
                     "<div class=\"product-card-body\">" +
