@@ -124,14 +124,50 @@ function displayProducts(customProductsList = null) {
         // Render all cards
         gridContainer.innerHTML = cardsHTML.join("");
 
-        requestAnimationFrame(() => {
-            const cards = gridContainer.querySelectorAll(".product-card");
+        /* =========================================
+           PRODUCT CARD REVEAL
+        ========================================= */
+        const productCards = gridContainer.querySelectorAll(".product-card");
 
-            cards.forEach((card, index) => {
-                card.style.animationDelay = `${index * 100}ms`;
+        if ("IntersectionObserver" in window) {
+
+            const cardObserver = new IntersectionObserver(
+                (entries, observer) => {
+
+                    entries.forEach(entry => {
+
+                        if (!entry.isIntersecting) return;
+
+                        entry.target.classList.add("card-reveal");
+
+                        observer.unobserve(entry.target);
+
+                    });
+
+                },
+                {
+                    threshold: 0.08,
+                    rootMargin: "0px 0px -40px 0px"
+                }
+            );
+
+            productCards.forEach((card, index) => {
+
+                card.style.animationDelay = `${index * 80}ms`;
+
+                cardObserver.observe(card);
+
+            });
+
+        } else {
+
+            // Fallback for older browsers
+            productCards.forEach(card => {
                 card.classList.add("card-reveal");
             });
-        });
+
+        }
+
 
 
     }
@@ -146,4 +182,97 @@ if (typeof document !== 'undefined') {
         }
 
     });
+}
+
+
+// ========================================
+// BOOKS CORNER LIVE PRODUCT SEARCH
+// ========================================
+
+if (typeof document !== "undefined") {
+
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        const searchInput = document.getElementById("bcProductSearch");
+        const clearButton = document.getElementById("bcSearchClear");
+        const searchStatus = document.getElementById("bcSearchStatus");
+
+        // Search event
+        if (searchInput) {
+
+            let searchTimer;
+
+            searchInput.addEventListener("input", function () {
+
+                clearTimeout(searchTimer);
+
+                const keyword = this.value.trim().toLowerCase();
+
+                clearButton?.classList.toggle("show", keyword.length > 0);
+
+                searchTimer = setTimeout(() => {
+
+                    if (!keyword) {
+                        displayProducts();
+                        searchStatus.textContent =
+                            "Find your favourite books and products";
+                        return;
+                    }
+
+                    const results = webProducts.filter(product => {
+
+                        const searchableText = [
+                            product.nameEn,
+                            product.nameSi,
+                            product.category,
+                            product.slug
+                        ]
+                        .filter(Boolean)
+                        .join(" ")
+                        .toLowerCase();
+
+                        return searchableText.includes(keyword);
+
+                    });
+
+                    displayProducts(results);
+
+                    searchStatus.textContent =
+                        results.length > 0
+                            ? `${results.length} product(s) found`
+                            : "No products found. Try another keyword.";
+
+                }, 200);
+
+            });
+
+        }
+
+        // Clear search
+        if (clearButton && searchInput) {
+
+            clearButton.addEventListener("click", () => {
+
+                searchInput.value = "";
+
+                clearButton.classList.remove("show");
+
+                displayProducts();
+
+                searchStatus.textContent =
+                    "Find your favourite books and products";
+
+                searchInput.focus();
+
+            });
+
+        }
+
+        // Load products from Supabase
+        if (!document.getElementById("single-product-wrapper")) {
+            await loadWebProducts();
+        }
+
+    });
+
 }
