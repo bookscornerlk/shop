@@ -254,6 +254,8 @@ h4 {
     transition: 1s;
     border-bottom-color: #ffd900da;
 
+   
+
 
 }
 
@@ -1363,7 +1365,7 @@ h4 {
     position: relative;
     background: var(--white);
     border: 1px solid var(--cream-border);
-    border-radius: 25px;
+    border-radius: 20px;
     overflow: hidden;
     transition: transform var(--t-mid), box-shadow var(--t-mid), border-color var(--t-mid);
     display: flex;
@@ -4008,6 +4010,8 @@ img {
 .bc-card-reveal,
 .bc-cta-reveal,
 .bc-section-reveal {
+
+    padding-bottom: 30px;
     opacity: 0;
     will-change: transform, opacity;
 
@@ -4612,10 +4616,6 @@ section:not(.hero)::before {
 
 #productsHeading{
     font-family: "Bebas Neue", sans-serif;
-    font-size: 50px !important
-}
-#productsHeading{
-    font-family: "Bebas Neue", sans-serif;
     font-size: 45px !important
 }
 
@@ -4627,10 +4627,106 @@ article:nth-last-child(2) {
     max-height: fit-content;
 }
 
-article:nth-last-child(3) {
-    max-height: fit-content;
+
+/* BOOKS CORNER - 3D BRICK SEARCH */
+
+.bc-search-wrap {
+    max-width: 750px;
+    margin: 20px auto 0px;
+    padding: 0 15px;
 }
 
-article:nth-last-child(4) {
-    max-height: fit-content;
+.bc-search-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    background: linear-gradient(
+        145deg,
+        #fffdf5,
+        #f2e5c8
+    );
+
+    border: 2px solid #c18b32;
+    border-radius: 30px;
+
+    min-height: 65px;
+    padding: 7px 18px;
+
+    /* 3D BRICK EFFECT */
+    box-shadow:
+        0 5px 0 #805416,
+        0 8px 0 #62400f,
+        0 13px 20px rgba(65, 43, 10, .25),
+        inset 0 2px 4px #ffffff;
+
+    transition: all .2s ease;
+}
+
+.bc-search-box:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 0 #805416,
+        0 10px 0 #62400f,
+        0 16px 24px rgba(65, 43, 10, .28),
+        inset 0 2px 4px #ffffff;
+}
+
+.bc-search-box:focus-within {
+    transform: translateY(2px);
+
+    box-shadow:
+        0 2px 0 #805416,
+        0 4px 0 #62400f,
+        0 7px 14px rgba(65, 43, 10, .2),
+        inset 0 3px 7px rgba(120, 80, 20, .12);
+}
+
+.bc-search-box > i {
+    color: #a36d17;
+    font-size: 23px;
+    text-shadow: 0 1px 1px #fff;
+}
+
+.bc-search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: #49351c;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.bc-search-box input::placeholder {
+    color: #a18a69;
+}
+
+.bc-search-box button {
+    display: none;
+    border: none;
+    background: transparent;
+    color: #a36d17;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.bc-search-box button.show {
+    display: block;
+}
+
+#bcSearchStatus {
+    margin: 17px 5px 0;
+    color: #c0b19b;
+    font-size: 12px;
+}
+
+@media(max-width:576px) {
+    .bc-search-box {
+        min-height: 57px;
+        border-radius: 40px;
+    }
 }
