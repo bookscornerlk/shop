@@ -1,761 +1,278 @@
-// ============================================================
-// BOOKS CORNER - SINGLE PRODUCT PAGE
-// Supabase Database Version
-// ============================================================
+// 1. Products List (Data Array)
+let webProducts = [];
 
-// 1. Helper
-function updateMetaTag(selector, attr, value) {
-    if (value === undefined || value === null || value === "") return;
+async function loadWebProducts() {
 
-    let element = document.querySelector(selector);
-    if (!element) {
-        const match = selector.match(/^(meta|link)\[([^=]+)(?:="([^"]+)")?\]$/);
-        if (!match) return;
-        element = document.createElement(match[1]);
-        element.setAttribute(match[2], match[3] || "");
-        document.head.appendChild(element);
-    }
-    element.setAttribute(attr, String(value));
-}
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("id", { ascending: true });
 
-function absoluteUrl(value) {
-    try {
-        return new URL(value, window.location.origin).href;
-    } catch (_) {
-        return "";
-    }
-}
-
-function esc(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
-
-// ============================================================
-// 2. Google Schema
-// ============================================================
-
-function updateSchemaData(product, pageTitle, metaDesc, canonicalUrl) {
-    let script = document.querySelector(
-        'script[data-bc-product-schema="true"]'
-    );
-
-    if (!script) {
-        script = document.createElement("script");
-        script.type = "application/ld+json";
-        script.setAttribute("data-bc-product-schema", "true");
-        document.head.appendChild(script);
+    if (error) {
+        console.error("Products loading error:", error);
+        return;
     }
 
-    const imageUrl = absoluteUrl(product.image || product.image_url || "");
-    const schemaData = {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": product.nameEn || product.nameSi,
-        "alternateName": product.nameSi || undefined,
-        "image": imageUrl ? [imageUrl] : undefined,
-        "description": metaDesc,
-        "sku": String(product.id || product.slug),
-        "category": product.category || undefined,
-        "brand": {
-            "@type": "Brand",
-            "name": "Books Corner"
-        },
-        "offers": {
-            "@type": "Offer",
-            "url": canonicalUrl,
-            "priceCurrency": "LKR",
-            "price": Number(product.price),
-            "itemCondition": "https://schema.org/NewCondition"
+    webProducts = data.map(product => ({
+        id: String(product.id),
+        nameEn: product.name_en,
+        nameSi: product.name_si,
+        category: product.category,
+        price: Number(product.price),
+        oldPrice: Number(product.old_price || product.price),
+        image: product.image,
+        slug: product.slug
+    }));
+
+    displayProducts();
+}
+
+function displayProducts(customProductsList = null) {
+    const gridContainer = document.getElementById('productsGridContainer');
+
+    if (gridContainer) {
+        const root = gridContainer.getAttribute('data-root') || "";
+        const targetCategory = gridContainer.getAttribute('data-category');
+        const limit = parseInt(gridContainer.getAttribute('data-limit')) || null;
+        const targetIdsString = gridContainer.getAttribute('data-ids');
+
+        // Allow passing a custom product list (e.g. Related Products) or fallback to global list
+        let filteredProducts = Array.isArray(customProductsList) ? [...customProductsList] : [...webProducts];
+
+        // A. Filter by specific IDs if provided
+        if (!customProductsList && targetIdsString) {
+            const targetIds = targetIdsString.split(',').map(id => id.trim());
+            filteredProducts = filteredProducts.filter(prod => targetIds.includes(prod.id.toString()));
+            filteredProducts.sort((a, b) => targetIds.indexOf(a.id.toString()) - targetIds.indexOf(b.id.toString()));
         }
-    };
-
-    // Remove undefined fields before serializing JSON-LD.
-    script.textContent = JSON.stringify(schemaData);
-}
-
-
-// ============================================================
-// 3. Get Slug
-// ============================================================
-
-function getProductSlug() {
-
-    const urlParams = new URLSearchParams(
-        window.location.search
-    );
-
-    // Primary method:
-    // product/index.html?slug=the-classic-package
-    let slug = urlParams.get("slug");
-
-    if (slug) {
-        return slug.trim();
-    }
-
-    // Fallback for clean URL
-    const pathSegments = window.location.pathname
-        .split("/")
-        .filter(Boolean);
-
-    if (pathSegments.length) {
-
-        const last = pathSegments[pathSegments.length - 1];
-
-        if (
-            last !== "product" &&
-            last !== "index.html"
-        ) {
-            return decodeURIComponent(last);
+        // B. Filter by Category if no custom array or IDs specified
+        else if (!customProductsList && targetCategory) {
+            filteredProducts = filteredProducts.filter(prod => prod.category === targetCategory);
         }
-    }
 
-    return null;
-}
+        // C. Apply display limit
+        if (limit) {
+            filteredProducts = filteredProducts.slice(0, limit);
+        }
 
+        // D. Build HTML Cards Array
+        const cardsHTML = filteredProducts.map(prod => {
+            // Exclude current product if viewing a single product page via query parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentSlug = urlParams.get("slug");
+            if (currentSlug && prod.slug === currentSlug) {
+                return "";
+            }
 
-// ============================================================
-// 4. Convert Database Row → Website Product Object
-// ============================================================
+            const oldPrice = prod.oldPrice || prod.price;
+            const discount = Math.round(((oldPrice - prod.price) / oldPrice) * 100);
+            const productUrl = `${root}/product/index.html?slug=${prod.slug}`;
 
-function normalizeProduct(row) {
+            return `
+<article class="product-card">
+    ${oldPrice > prod.price ? `
+        <span class="discount-label">
+            ${discount}% OFF
+        </span>
+    ` : ""}
 
-    return {
-        id: row.id,
+    <a href="${productUrl}">
+        <img src="${root}${prod.image}" alt="${prod.nameEn} - ${prod.nameSi}" loading="lazy">
+    </a>
 
-        nameEn: row.name_en,
-        nameSi: row.name_si,
+    <div class="product-card-body">
+        <div class="product-card-cat">${prod.category}</div>
 
-        category: row.category,
+        <h3 class="product-card-name">
+            <a href="${productUrl}" style="text-decoration:none; color:inherit;">
+                <p>${prod.nameEn}</p>
+            </a>
+        </h3>
 
-        price: Number(row.price || 0),
-        oldPrice: Number(row.old_price || row.price || 0),
+        <p class="product-card-name-si si">${prod.nameSi}</p>
 
-        image: row.image_url || row.image || "",
+        <div class="product-card-price">
+            <span class="price-current">
+                Rs. ${prod.price.toLocaleString()}
+            </span>
 
-        slug: row.slug,
-
-        description: row.description || ""
-    };
-}
-
-
-// ============================================================
-// 5. Load Single Product
-// ============================================================
-
-async function loadSingleProduct() {
-
-    const productWrapper =
-        document.getElementById("single-product-wrapper");
-
-    const productSuggestion =
-        document.getElementById("productsGridContainerX") ||
-        document.getElementById("productsGridContainer");
-
-    if (!productWrapper) {
-        return;
-    }
-
-
-    // --------------------------------------------------------
-    // Get slug
-    // --------------------------------------------------------
-
-    const slug = getProductSlug();
-
-    if (!slug) {
-
-        productWrapper.innerHTML = `
-            <div style="text-align:center;padding:50px;">
-                <h2>Product not found!</h2>
-            </div>
-        `;
-
-        return;
-    }
-
-
-    // --------------------------------------------------------
-    // Check Supabase
-    // --------------------------------------------------------
-
-    if (
-        typeof supabaseClient === "undefined" ||
-        !supabaseClient
-    ) {
-
-        console.error(
-            "Supabase client is not available."
-        );
-
-        productWrapper.innerHTML = `
-            <div style="text-align:center;padding:50px;">
-                <h2>Unable to load product.</h2>
-                <p>Database connection is not available.</p>
-            </div>
-        `;
-
-        return;
-    }
-
-
-    // --------------------------------------------------------
-    // Show loading
-    // --------------------------------------------------------
-
-    productWrapper.innerHTML = `
-        <div style="
-            text-align:center;
-            padding:70px 20px;
-        ">
-            <div class="ak-spinner"></div>
-            <p style="margin-top:20px;">
-                Loading product...
-            </p>
+            ${oldPrice > prod.price ? `
+                <span class="price-old">
+                    <del> Rs. ${oldPrice.toLocaleString()}</del>
+                </span>
+            ` : ""}
         </div>
-    `;
 
+        <div class="product-card-actions">
+            <button class="btn-add-cart"
+                data-add-cart
+                data-id="${prod.id}"
+                data-name-en="${prod.nameEn}"
+                data-name-si="${prod.nameSi}"
+                data-price="${prod.price}"
+                data-image="${root}${prod.image}"
+                data-slug="${prod.slug}">
+                <i class="bi bi-bag-plus"></i> Add to Cart
+            </button>
+        </div>
+    </div>
+</article>
+`;
+        });
 
-    try {
+        // Batch update innerHTML once to optimize performance
+        // Render all cards
+        gridContainer.innerHTML = cardsHTML.join("");
 
-        // ----------------------------------------------------
-        // Get product from Supabase
-        // ----------------------------------------------------
+        /* =========================================
+           PRODUCT CARD REVEAL
+        ========================================= */
+        const productCards = gridContainer.querySelectorAll(".product-card");
 
-        const {
-            data,
-            error
-        } = await supabaseClient
-            .from("products")
-            .select("*")
-            .eq("slug", slug)
-            .maybeSingle();
+        if ("IntersectionObserver" in window) {
 
+            const cardObserver = new IntersectionObserver(
+                (entries, observer) => {
 
-        if (error) {
+                    entries.forEach(entry => {
 
-            console.error(
-                "Supabase product error:",
-                error
+                        if (!entry.isIntersecting) return;
+
+                        entry.target.classList.add("card-reveal");
+
+                        observer.unobserve(entry.target);
+
+                    });
+
+                },
+                {
+                    threshold: 0.08,
+                    rootMargin: "0px 0px -40px 0px"
+                }
             );
 
-            throw error;
-        }
+            productCards.forEach((card, index) => {
 
+                card.style.animationDelay = `${index * 80}ms`;
 
-        if (!data) {
+                cardObserver.observe(card);
 
-            productWrapper.innerHTML = `
-                <div style="
-                    text-align:center;
-                    padding:70px 20px;
-                ">
-                    <h2>Product not found!</h2>
-                    <p>
-                        No product found for:
-                        <strong>${esc(slug)}</strong>
-                    </p>
-                </div>
-            `;
+            });
 
-            return;
-        }
+        } else {
 
-
-        // ----------------------------------------------------
-        // Convert DB row
-        // ----------------------------------------------------
-
-        const product = normalizeProduct(data);
-
-
-        // ====================================================
-        // SEO: unique metadata for each product
-        // ====================================================
-
-        const productLabel = [product.nameEn, product.nameSi]
-            .filter(Boolean)
-            .join(" | ");
-
-        const pageTitle =
-            `${product.nameEn || product.nameSi} | ${product.nameSi || "අකුරු කියවීම"} | Books Corner Sri Lanka`;
-
-        document.title = pageTitle;
-
-        const fallbackDesc =
-            `${product.nameEn || product.nameSi}${product.nameSi ? ` (${product.nameSi})` : ""} ` +
-            `Books Corner Sri Lanka වෙතින් මිලදී ගන්න. අකුරු කියවීමේ කට්ටල සහ ළමා අධ්‍යාපනික භාණ්ඩ දිවයින පුරා බෙදාහැරීම.`;
-
-        const metaDesc = (product.description || fallbackDesc)
-            .replace(/\\s+/g, " ")
-            .trim()
-            .slice(0, 300);
-
-        // Keep the current real URL as canonical. Do not publish a clean URL
-        // unless the hosting/build system actually serves that URL.
-        const canonicalUrl = new URL(window.location.href);
-        canonicalUrl.hash = "";
-        ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"]
-            .forEach(key => canonicalUrl.searchParams.delete(key));
-        const canonical = canonicalUrl.href;
-
-        updateMetaTag('meta[name="description"]', "content", metaDesc);
-        updateMetaTag('meta[name="robots"]', "content", "index,follow,max-image-preview:large");
-        updateMetaTag('meta[property="og:title"]', "content", pageTitle);
-        updateMetaTag('meta[property="og:description"]', "content", metaDesc);
-        updateMetaTag('meta[property="og:type"]', "content", "product");
-        updateMetaTag('meta[property="og:url"]', "content", canonical);
-        updateMetaTag('meta[property="og:image"]', "content", absoluteUrl(product.image));
-        updateMetaTag('meta[property="product:price:amount"]', "content", product.price);
-        updateMetaTag('meta[property="product:price:currency"]', "content", "LKR");
-        updateMetaTag('meta[name="twitter:card"]', "content", "summary_large_image");
-        updateMetaTag('meta[name="twitter:title"]', "content", pageTitle);
-        updateMetaTag('meta[name="twitter:description"]', "content", metaDesc);
-        updateMetaTag('meta[name="twitter:image"]', "content", absoluteUrl(product.image));
-
-        let canonicalLink = document.querySelector('link[rel="canonical"]');
-        if (!canonicalLink) {
-            canonicalLink = document.createElement("link");
-            canonicalLink.rel = "canonical";
-            document.head.appendChild(canonicalLink);
-        }
-        canonicalLink.href = canonical;
-
-        updateSchemaData(product, pageTitle, metaDesc, canonical);
-
-        // ====================================================
-        // Price
-        // ====================================================
-
-        const oldPrice =
-            product.oldPrice || product.price;
-
-        const hasDiscount =
-            oldPrice > product.price;
-
-        const discount =
-            hasDiscount
-                ? Math.round(
-                    ((oldPrice - product.price) /
-                        oldPrice) * 100
-                )
-                : 0;
-
-
-        // ====================================================
-        // Main Product
-        // ====================================================
-
-        productWrapper.innerHTML = `
-
-            <div
-                class="product-page-card swiper-slide featured-slide"
-                style="
-                    background:
-                    linear-gradient(
-                        130deg,
-                        #644100 5%,
-                        #100018 15%,
-                        #080018 80%,
-                        #645a00 100%
-                    );
-                    margin-top:2rem;
-                "
-            >
-
-                ${
-                    hasDiscount
-                        ? `
-                            <span class="discount-label">
-                                ${discount}% OFF
-                            </span>
-                          `
-                        : ""
-                }
-
-
-                <div class="featured-slide-img">
-
-                    <img
-                        class="productPageImg"
-                        src="${esc(product.image)}"
-                        alt="${esc(product.nameEn)}"
-                        style="border-radius:10px"
-                    >
-
-                </div>
-
-
-                <div class="featured-slide-body">
-
-                    <div class="featured-slide-cat">
-                        ${esc(product.category)}
-                    </div>
-
-
-                    <h1 class="featured-slide-name">
-                        ${esc(product.nameEn || product.nameSi)}
-                    </h1>
-
-
-                    <div
-                        class="product-detail-name-si si"
-                        style="
-                            color:#aaa;
-                            margin-top:4px;
-                        "
-                    >
-                        ${esc(product.nameSi)}
-                    </div>
-
-                    ${product.description ? `
-                        <p class="product-seo-description" style="margin-top:12px;line-height:1.7;">
-                            ${esc(product.description)}
-                        </p>
-                    ` : ""}
-
-                    <div
-                        class="featured-slide-price"
-                        style="margin-top:15px;"
-                    >
-
-                        Rs.
-                        ${product.price.toLocaleString()}
-
-                        ${
-                            hasDiscount
-                                ? `
-                                    <span
-                                        class="price-old"
-                                        style="
-                                            margin-left:10px;
-                                            text-decoration:line-through;
-                                            opacity:.7;
-                                        "
-                                    >
-                                        Rs.
-                                        ${oldPrice.toLocaleString()}
-                                    </span>
-                                  `
-                                : ""
-                        }
-
-                    </div>
-
-
-                    <div
-                        class="product-actions"
-                        style="margin-top:25px;"
-                    >
-
-                        <button
-                            class="btn btn-gold btn-sm"
-                            data-add-cart
-                            data-id="${esc(product.id)}"
-                            data-name-en="${esc(product.nameEn)}"
-                            data-name-si="${esc(product.nameSi)}"
-                            data-price="${product.price}"
-                            data-image="${esc(product.image)}"
-                            data-slug="${esc(product.slug)}"
-                        >
-
-                            <i class="bi bi-bag-plus"></i>
-
-                            Add to Cart
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <hr
-                style="
-                    margin:3rem 0;
-                    border-color:rgba(255,255,255,.1);
-                "
-            >
-
-        `;
-
-
-        // ====================================================
-        // Related Products
-        // ====================================================
-
-        if (productSuggestion) {
-
-            productSuggestion.innerHTML = `
-
-                <div
-                    class="section-title"
-                    style="
-                        text-align:center;
-                        margin-bottom:1.5rem;
-                    "
-                >
-
-                    <h2 id="productsHeading">
-                        ~ You May Also Like ~
-                    </h2>
-
-                    <div class="title-line"></div>
-
-                </div>
-
-
-                <div
-                    class="products-grid"
-                    id="relatedProductsGrid"
-                >
-                </div>
-
-            `;
-
-
-            // ------------------------------------------------
-            // Get related products from database
-            // ------------------------------------------------
-
-            const {
-                data: relatedData,
-                error: relatedError
-            } = await supabaseClient
-                .from("products")
-                .select("*")
-                .eq("category", data.category)
-                .neq("slug", slug)
-                .limit(8);
-
-
-            if (relatedError) {
-
-                console.error(
-                    "Related products error:",
-                    relatedError
-                );
-
-                return;
-            }
-
-
-            const relatedProducts =
-                (relatedData || [])
-                    .map(normalizeProduct);
-
-
-            const relatedGrid =
-                document.getElementById(
-                    "relatedProductsGrid"
-                );
-
-
-            // ------------------------------------------------
-            // Render related products
-            // ------------------------------------------------
-
-            if (
-                relatedGrid &&
-                relatedProducts.length
-            ) {
-
-                relatedGrid.innerHTML =
-                    relatedProducts
-                        .map(prod => {
-
-                            const prodOld =
-                                prod.oldPrice ||
-                                prod.price;
-
-                            const prodDiscount =
-                                prodOld > prod.price
-                                    ? Math.round(
-                                        (
-                                            (prodOld -
-                                                prod.price) /
-                                            prodOld
-                                        ) * 100
-                                    )
-                                    : 0;
-
-                            return `
-
-                                <article
-                                    class="product-card"
-                                >
-
-                                    ${
-                                        prodDiscount
-                                            ? `
-                                                <span
-                                                    class="discount-label"
-                                                >
-                                                    ${prodDiscount}% OFF
-                                                </span>
-                                              `
-                                            : ""
-                                    }
-
-
-                                    <a
-                                        href="/product/index.html?slug=${encodeURIComponent(prod.slug)}"
-                                    >
-
-                                        <img
-                                            src="${esc(prod.image)}"
-                                            alt="${esc(prod.nameEn)}"
-                                            loading="lazy"
-                                        >
-
-                                    </a>
-
-
-                                    <div
-                                        class="product-card-body"
-                                    >
-
-                                        <div
-                                            class="product-card-cat"
-                                        >
-                                            ${esc(prod.category)}
-                                        </div>
-
-
-                                        <h3
-                                            class="product-card-name"
-                                        >
-
-                                            <a
-                                                href="/product/index.html?slug=${encodeURIComponent(prod.slug)}"
-                                                style="
-                                                    text-decoration:none;
-                                                    color:inherit;
-                                                "
-                                            >
-                                                ${esc(prod.nameEn)}
-                                            </a>
-
-                                        </h3>
-
-
-                                        <p
-                                            class="product-card-name-si si"
-                                        >
-                                            ${esc(prod.nameSi)}
-                                        </p>
-
-
-                                        <div
-                                            class="product-card-price"
-                                        >
-
-                                            <span
-                                                class="price-current"
-                                            >
-                                                Rs.
-                                                ${prod.price.toLocaleString()}
-                                            </span>
-
-                                            ${
-                                                prodOld > prod.price
-                                                    ? `
-                                                        <span
-                                                            class="price-old"
-                                                        >
-                                                            <del>
-                                                                Rs.
-                                                                ${prodOld.toLocaleString()}
-                                                            </del>
-                                                        </span>
-                                                      `
-                                                    : ""
-                                            }
-
-                                        </div>
-
-
-                                        <div
-                                            class="product-card-actions"
-                                        >
-
-                                            <button
-                                                class="btn-add-cart"
-                                                data-add-cart
-                                                data-id="${esc(prod.id)}"
-                                                data-name-en="${esc(prod.nameEn)}"
-                                                data-name-si="${esc(prod.nameSi)}"
-                                                data-price="${prod.price}"
-                                                data-image="${esc(prod.image)}"
-                                                data-slug="${esc(prod.slug)}"
-                                            >
-
-                                                <i
-                                                    class="bi bi-bag-plus"
-                                                ></i>
-
-                                                Add to Cart
-
-                                            </button>
-
-                                        </div>
-
-                                    </div>
-
-                                </article>
-
-                            `;
-                        })
-                        .join("");
-
-            }
+            // Fallback for older browsers
+            productCards.forEach(card => {
+                card.classList.add("card-reveal");
+            });
 
         }
 
 
-    } catch (error) {
 
-        console.error(
-            "Single product loading failed:",
-            error
-        );
-
-        productWrapper.innerHTML = `
-
-            <div
-                style="
-                    text-align:center;
-                    padding:70px 20px;
-                "
-            >
-
-                <h2>
-                    Unable to load product
-                </h2>
-
-                <p>
-                    Please try again later.
-                </p>
-
-            </div>
-
-        `;
     }
 }
 
+// Render UI in Browser automatically on pages with #productsGridContainer
+if (typeof document !== 'undefined') {
+    document.addEventListener("DOMContentLoaded", async () => {
 
-// ============================================================
-// 6. Start
-// ============================================================
+        if (!document.getElementById("single-product-wrapper")) {
+            await loadWebProducts();
+        }
 
-document.addEventListener(
-    "DOMContentLoaded",
-    loadSingleProduct
-);
+    });
+}
+
+
+// ========================================
+// BOOKS CORNER LIVE PRODUCT SEARCH
+// ========================================
+
+if (typeof document !== "undefined") {
+
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        const searchInput = document.getElementById("bcProductSearch");
+        const clearButton = document.getElementById("bcSearchClear");
+        const searchStatus = document.getElementById("bcSearchStatus");
+
+        // Search event
+        if (searchInput) {
+
+            let searchTimer;
+
+            searchInput.addEventListener("input", function () {
+
+                clearTimeout(searchTimer);
+
+                const keyword = this.value.trim().toLowerCase();
+
+                clearButton?.classList.toggle("show", keyword.length > 0);
+
+                searchTimer = setTimeout(() => {
+
+                    if (!keyword) {
+                        displayProducts();
+                        searchStatus.textContent =
+                            "Find your favourite books and products";
+                        return;
+                    }
+
+                    const results = webProducts.filter(product => {
+
+                        const searchableText = [
+                            product.nameEn,
+                            product.nameSi,
+                            product.category,
+                            product.slug
+                        ]
+                        .filter(Boolean)
+                        .join(" ")
+                        .toLowerCase();
+
+                        return searchableText.includes(keyword);
+
+                    });
+
+                    displayProducts(results);
+
+                    searchStatus.textContent =
+                        results.length > 0
+                            ? `${results.length} product(s) found`
+                            : "No products found. Try another keyword.";
+
+                }, 200);
+
+            });
+
+        }
+
+        // Clear search
+        if (clearButton && searchInput) {
+
+            clearButton.addEventListener("click", () => {
+
+                searchInput.value = "";
+
+                clearButton.classList.remove("show");
+
+                displayProducts();
+
+                searchStatus.textContent =
+                    "Find your favourite books and products";
+
+                searchInput.focus();
+
+            });
+
+        }
+
+        // Load products from Supabase
+        if (!document.getElementById("single-product-wrapper")) {
+            await loadWebProducts();
+        }
+
+    });
+
+}
