@@ -5,10 +5,24 @@
 
 // 1. Helper
 function updateMetaTag(selector, attr, value) {
-    const element = document.querySelector(selector);
+    if (value === undefined || value === null || value === "") return;
 
-    if (element && value !== undefined && value !== null) {
-        element.setAttribute(attr, value);
+    let element = document.querySelector(selector);
+    if (!element) {
+        const match = selector.match(/^(meta|link)\[([^=]+)(?:="([^"]+)")?\]$/);
+        if (!match) return;
+        element = document.createElement(match[1]);
+        element.setAttribute(match[2], match[3] || "");
+        document.head.appendChild(element);
+    }
+    element.setAttribute(attr, String(value));
+}
+
+function absoluteUrl(value) {
+    try {
+        return new URL(value, window.location.origin).href;
+    } catch (_) {
+        return "";
     }
 }
 
@@ -26,52 +40,42 @@ function esc(str) {
 // 2. Google Schema
 // ============================================================
 
-function updateSchemaData(product) {
-
+function updateSchemaData(product, pageTitle, metaDesc, canonicalUrl) {
     let script = document.querySelector(
-        'script[type="application/ld+json"]'
+        'script[data-bc-product-schema="true"]'
     );
 
     if (!script) {
         script = document.createElement("script");
         script.type = "application/ld+json";
+        script.setAttribute("data-bc-product-schema", "true");
         document.head.appendChild(script);
     }
 
-    const imageUrl = product.image || product.image_url || "";
-
+    const imageUrl = absoluteUrl(product.image || product.image_url || "");
     const schemaData = {
-        "@context": "https://schema.org/",
+        "@context": "https://schema.org",
         "@type": "Product",
-
-        "name": product.nameEn,
-
-        "image": [
-            new URL(imageUrl, window.location.origin).href
-        ],
-
-        "description":
-            product.description ||
-            `${product.nameEn} - ${product.nameSi || ""} available at Books Corner Sri Lanka.`,
-
+        "name": product.nameEn || product.nameSi,
+        "alternateName": product.nameSi || undefined,
+        "image": imageUrl ? [imageUrl] : undefined,
+        "description": metaDesc,
         "sku": String(product.id || product.slug),
-
+        "category": product.category || undefined,
         "brand": {
             "@type": "Brand",
             "name": "Books Corner"
         },
-
         "offers": {
             "@type": "Offer",
-            "url": window.location.href,
+            "url": canonicalUrl,
             "priceCurrency": "LKR",
-            "price": product.price,
-            "priceValidUntil": "2027-12-31",
-            "itemCondition": "https://schema.org/NewCondition",
-            "availability": "https://schema.org/InStock"
+            "price": Number(product.price),
+            "itemCondition": "https://schema.org/NewCondition"
         }
     };
 
+    // Remove undefined fields before serializing JSON-LD.
     script.textContent = JSON.stringify(schemaData);
 }
 
@@ -272,59 +276,58 @@ async function loadSingleProduct() {
 
 
         // ====================================================
-        // SEO
+        // SEO: unique metadata for each product
         // ====================================================
 
+        const productLabel = [product.nameEn, product.nameSi]
+            .filter(Boolean)
+            .join(" | ");
+
         const pageTitle =
-            `${product.nameEn} | Books Corner Akuru Kiyaweema`;
+            `${product.nameEn || product.nameSi} | ${product.nameSi || "අකුරු කියවීම"} | Books Corner Sri Lanka`;
 
         document.title = pageTitle;
 
+        const fallbackDesc =
+            `${product.nameEn || product.nameSi}${product.nameSi ? ` (${product.nameSi})` : ""} ` +
+            `Books Corner Sri Lanka වෙතින් මිලදී ගන්න. අකුරු කියවීමේ කට්ටල සහ ළමා අධ්‍යාපනික භාණ්ඩ දිවයින පුරා බෙදාහැරීම.`;
 
-        const metaDesc =
-            product.description ||
-            `${product.nameEn} - ${product.nameSi || ""} available at Books Corner Akuru Kiyaweema Sri Lanka.`;
+        const metaDesc = (product.description || fallbackDesc)
+            .replace(/\\s+/g, " ")
+            .trim()
+            .slice(0, 300);
 
+        // Keep the current real URL as canonical. Do not publish a clean URL
+        // unless the hosting/build system actually serves that URL.
+        const canonicalUrl = new URL(window.location.href);
+        canonicalUrl.hash = "";
+        ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"]
+            .forEach(key => canonicalUrl.searchParams.delete(key));
+        const canonical = canonicalUrl.href;
 
-        updateMetaTag(
-            'meta[name="description"]',
-            "content",
-            metaDesc
-        );
+        updateMetaTag('meta[name="description"]', "content", metaDesc);
+        updateMetaTag('meta[name="robots"]', "content", "index,follow,max-image-preview:large");
+        updateMetaTag('meta[property="og:title"]', "content", pageTitle);
+        updateMetaTag('meta[property="og:description"]', "content", metaDesc);
+        updateMetaTag('meta[property="og:type"]', "content", "product");
+        updateMetaTag('meta[property="og:url"]', "content", canonical);
+        updateMetaTag('meta[property="og:image"]', "content", absoluteUrl(product.image));
+        updateMetaTag('meta[property="product:price:amount"]', "content", product.price);
+        updateMetaTag('meta[property="product:price:currency"]', "content", "LKR");
+        updateMetaTag('meta[name="twitter:card"]', "content", "summary_large_image");
+        updateMetaTag('meta[name="twitter:title"]', "content", pageTitle);
+        updateMetaTag('meta[name="twitter:description"]', "content", metaDesc);
+        updateMetaTag('meta[name="twitter:image"]', "content", absoluteUrl(product.image));
 
-        updateMetaTag(
-            'meta[property="og:title"]',
-            "content",
-            pageTitle
-        );
+        let canonicalLink = document.querySelector('link[rel="canonical"]');
+        if (!canonicalLink) {
+            canonicalLink = document.createElement("link");
+            canonicalLink.rel = "canonical";
+            document.head.appendChild(canonicalLink);
+        }
+        canonicalLink.href = canonical;
 
-        updateMetaTag(
-            'meta[property="og:description"]',
-            "content",
-            metaDesc
-        );
-
-        updateMetaTag(
-            'meta[property="og:image"]',
-            "content",
-            product.image
-        );
-
-        updateMetaTag(
-            'meta[property="product:price:amount"]',
-            "content",
-            product.price
-        );
-
-        updateMetaTag(
-            'meta[property="product:price:currency"]',
-            "content",
-            "LKR"
-        );
-
-
-        updateSchemaData(product);
-
+        updateSchemaData(product, pageTitle, metaDesc, canonical);
 
         // ====================================================
         // Price
@@ -345,190 +348,141 @@ async function loadSingleProduct() {
                 : 0;
 
 
-       
-// ====================================================
-// MAIN PRODUCT — PREMIUM WARM MINIMAL DESIGN
-// ====================================================
+        // ====================================================
+        // Main Product
+        // ====================================================
 
-productWrapper.innerHTML = `
+        productWrapper.innerHTML = `
 
-    <section class="bc-product-view">
-
-        <!-- PRODUCT IMAGE -->
-        <div class="bc-product-visual">
-
-            <div class="bc-product-image-shell">
+            <div
+                class="product-page-card swiper-slide featured-slide"
+                style="
+                    background:
+                    linear-gradient(
+                        130deg,
+                        #644100 5%,
+                        #100018 15%,
+                        #080018 80%,
+                        #645a00 100%
+                    );
+                    margin-top:2rem;
+                "
+            >
 
                 ${
                     hasDiscount
-                    ? `<span class="bc-product-discount">${discount}% OFF</span>`
-                    : ""
-                }
-
-                <img
-                    class="bc-product-image"
-                    src="${esc(product.image)}"
-                    alt="${esc(product.nameEn)}"
-                >
-
-                <div class="bc-image-brand">
-                    <span>BOOKS</span>
-                    <span>CORNER</span>
-                </div>
-
-            </div>
-
-            <div class="bc-image-caption">
-                <span>BOOKS CORNER COLLECTION</span>
-                <span>NO. ${esc(product.id)}</span>
-            </div>
-
-        </div>
-
-
-        <!-- PRODUCT INFORMATION -->
-        <div class="bc-product-info">
-
-            <div class="bc-product-eyebrow">
-                <span class="bc-eyebrow-dot"></span>
-                ${esc(product.category || "COLLECTION")}
-            </div>
-
-
-            <h1 class="bc-product-title">
-                ${esc(product.nameEn)}
-            </h1>
-
-
-            <p class="bc-product-title-si si">
-                ${esc(product.nameSi)}
-            </p>
-
-
-            <div class="bc-product-divider"></div>
-
-
-            <!-- PRICE -->
-            <div class="bc-price-area">
-
-                <div class="bc-price-label">
-                    SPECIAL PRICE
-                </div>
-
-                <div class="bc-price-row">
-
-                    <span class="bc-current-price">
-                        Rs. ${product.price.toLocaleString()}
-                    </span>
-
-                    ${
-                        hasDiscount
                         ? `
-                            <span class="bc-old-price">
-                                Rs. ${oldPrice.toLocaleString()}
+                            <span class="discount-label">
+                                ${discount}% OFF
                             </span>
-                        `
+                          `
                         : ""
-                    }
-
-                </div>
-
-                ${
-                    hasDiscount
-                    ? `
-                        <span class="bc-saving-text">
-                            You save Rs.
-                            ${(oldPrice - product.price).toLocaleString()}
-                        </span>
-                    `
-                    : ""
                 }
 
-            </div>
 
+                <div class="featured-slide-img">
 
-            <!-- DESCRIPTION -->
-            <div class="bc-product-description">
+                    <img
+                        class="productPageImg"
+                        src="${esc(product.image)}"
+                        alt="${esc(product.nameEn)}"
+                        style="border-radius:10px"
+                    >
 
-                <h3>About this product</h3>
-
-                <p>
-                    ${
-                        product.description
-                        ? esc(product.description)
-                        : `Discover ${esc(product.nameEn)} at Books Corner.`
-                    }
-                </p>
-
-            </div>
-
-
-            <!-- PRODUCT DETAILS -->
-            <div class="bc-product-meta">
-
-                <div class="bc-meta-item">
-                    <span class="bc-meta-icon">
-                        <i class="bi bi-bookmark-check"></i>
-                    </span>
-
-                    <div>
-                        <strong>Books Corner</strong>
-                        <small>Carefully selected</small>
-                    </div>
                 </div>
 
-                <div class="bc-meta-item">
-                    <span class="bc-meta-icon">
-                        <i class="bi bi-box-seam"></i>
-                    </span>
 
-                    <div>
-                        <strong>Product ID</strong>
-                        <small>#${esc(product.id)}</small>
+                <div class="featured-slide-body">
+
+                    <div class="featured-slide-cat">
+                        ${esc(product.category)}
                     </div>
+
+
+                    <h1 class="featured-slide-name">
+                        ${esc(product.nameEn || product.nameSi)}
+                    </h1>
+
+
+                    <div
+                        class="product-detail-name-si si"
+                        style="
+                            color:#aaa;
+                            margin-top:4px;
+                        "
+                    >
+                        ${esc(product.nameSi)}
+                    </div>
+
+                    ${product.description ? `
+                        <p class="product-seo-description" style="margin-top:12px;line-height:1.7;">
+                            ${esc(product.description)}
+                        </p>
+                    ` : ""}
+
+                    <div
+                        class="featured-slide-price"
+                        style="margin-top:15px;"
+                    >
+
+                        Rs.
+                        ${product.price.toLocaleString()}
+
+                        ${
+                            hasDiscount
+                                ? `
+                                    <span
+                                        class="price-old"
+                                        style="
+                                            margin-left:10px;
+                                            text-decoration:line-through;
+                                            opacity:.7;
+                                        "
+                                    >
+                                        Rs.
+                                        ${oldPrice.toLocaleString()}
+                                    </span>
+                                  `
+                                : ""
+                        }
+
+                    </div>
+
+
+                    <div
+                        class="product-actions"
+                        style="margin-top:25px;"
+                    >
+
+                        <button
+                            class="btn btn-gold btn-sm"
+                            data-add-cart
+                            data-id="${esc(product.id)}"
+                            data-name-en="${esc(product.nameEn)}"
+                            data-name-si="${esc(product.nameSi)}"
+                            data-price="${product.price}"
+                            data-image="${esc(product.image)}"
+                            data-slug="${esc(product.slug)}"
+                        >
+
+                            <i class="bi bi-bag-plus"></i>
+
+                            Add to Cart
+
+                        </button>
+
+                    </div>
+
                 </div>
 
             </div>
 
-
-            <!-- ADD TO CART -->
-            <div class="bc-product-actions">
-
-                <button
-                    class="bc-add-cart-btn"
-                    data-add-cart
-                    data-id="${esc(product.id)}"
-                    data-name-en="${esc(product.nameEn)}"
-                    data-name-si="${esc(product.nameSi)}"
-                    data-price="${product.price}"
-                    data-image="${esc(product.image)}"
-                    data-slug="${esc(product.slug)}"
-                >
-
-                    <span class="bc-cart-btn-icon">
-                        <i class="bi bi-bag-plus"></i>
-                    </span>
-
-                    <span>Add to Cart</span>
-
-                    <i class="bi bi-arrow-up-right bc-cart-arrow"></i>
-
-                </button>
-
-                <p class="bc-cart-note">
-                    <i class="bi bi-shield-check"></i>
-                    Add this item to your shopping bag.
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <div class="bc-product-bottom-line"></div>
-
-
+            <hr
+                style="
+                    margin:3rem 0;
+                    border-color:rgba(255,255,255,.1);
+                "
+            >
 
         `;
 
