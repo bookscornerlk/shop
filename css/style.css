@@ -5232,3 +5232,410 @@ article:nth-last-child(2) {
     }
 }
 
+
+
+/* =========================================================
+   BOOKS CORNER — REFINED iOS INTERACTION LAYER
+   Keep the existing layout, colours and components unchanged.
+   Strong motion is reserved for card entrances; everything else
+   stays calm and premium.
+========================================================= */
+
+:root {
+    --bc-ios-spring: cubic-bezier(.18, .95, .28, 1.22);
+    --bc-ios-smooth: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* A soft, cinematic first entrance — brief blur, then crystal clear. */
+body {
+    animation: bcSoftPageEntrance 720ms ease-out both;
+}
+
+/* This overlay creates the opening blur without affecting fixed nav elements. */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 1;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: bcOpeningGlassFade 850ms var(--bc-ios-smooth) forwards;
+}
+
+@keyframes bcSoftPageEntrance {
+    from { opacity: .82; }
+    to   { opacity: 1; }
+}
+
+@keyframes bcOpeningGlassFade {
+    0%   { opacity: 1; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    65%  { opacity: .55; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    100% { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+}
+
+/* Calm page movement: sections enter gently as the user scrolls. */
+.bc-section-reveal {
+    transition:
+        opacity 780ms var(--bc-ios-smooth),
+        transform 900ms var(--bc-ios-spring);
+}
+
+.bc-section-reveal:not(.is-visible) {
+    transform: translate3d(0, 24px, 0);
+}
+
+/* Cards get the noticeable "drop, land, and settle" bounce. */
+.bc-card-reveal {
+    transform: translate3d(0, 76px, 0) scale(.94);
+    opacity: 0;
+    transition: opacity 520ms ease;
+}
+
+.bc-card-reveal.is-visible {
+    opacity: 1;
+    animation: bcCardSoftLanding 880ms var(--bc-ios-spring) both;
+}
+
+@keyframes bcCardSoftLanding {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 76px, 0) scale(.94);
+    }
+    58% {
+        opacity: 1;
+        transform: translate3d(0, -13px, 0) scale(1.018);
+    }
+    78% {
+        transform: translate3d(0, 5px, 0) scale(.995);
+    }
+    92% {
+        transform: translate3d(0, -2px, 0) scale(1.003);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* Product cards: small lift only on hover; entrance does the big movement. */
+.product-card,
+.featured-card {
+    transition:
+        transform 420ms var(--bc-ios-spring),
+        box-shadow 480ms var(--bc-ios-smooth),
+        border-color 350ms ease;
+}
+
+.product-card:hover,
+.featured-card:hover {
+    transform: translate3d(0, -5px, 0) scale(1.006);
+}
+
+/* Apple-like tactile press: compress, glass highlight and a quick rebound. */
+button,
+.btn,
+a.btn,
+.cart-btn,
+.nav-whatsapp,
+.nav-hamburger,
+.categoryBTN,
+.btn-add-cart,
+.bc-add-cart-btn,
+.bc-send-order {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+        transform 360ms var(--bc-ios-spring),
+        filter 260ms ease,
+        box-shadow 360ms var(--bc-ios-smooth),
+        background-color 260ms ease,
+        border-color 260ms ease;
+}
+
+button:active,
+.btn:active,
+a.btn:active,
+.cart-btn:active,
+.nav-whatsapp:active,
+.nav-hamburger:active,
+.categoryBTN:active,
+.btn-add-cart:active,
+.bc-add-cart-btn:active,
+.bc-send-order:active {
+    transform: translateY(2px) scale(.945);
+    filter: saturate(1.12) brightness(1.08);
+    backdrop-filter: blur(10px) saturate(1.5);
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    box-shadow:
+        inset 0 2px 8px rgba(255, 255, 255, .28),
+        0 2px 8px rgba(44, 24, 16, .12);
+}
+
+/* A tiny glass sheen travels across buttons when pressed. */
+.btn,
+.btn-add-cart,
+.bc-add-cart-btn,
+.bc-send-order,
+.nav-whatsapp,
+.categoryBTN {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.btn::after,
+.btn-add-cart::after,
+.bc-add-cart-btn::after,
+.bc-send-order::after,
+.nav-whatsapp::after,
+.categoryBTN::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+        115deg,
+        transparent 18%,
+        rgba(255, 255, 255, .34) 48%,
+        transparent 76%
+    );
+    transform: translateX(-115%);
+}
+
+.btn:active::after,
+.btn-add-cart:active::after,
+.bc-add-cart-btn:active::after,
+.bc-send-order:active::after,
+.nav-whatsapp:active::after,
+.categoryBTN:active::after {
+    opacity: 1;
+    transform: translateX(115%);
+    transition: transform 520ms var(--bc-ios-smooth), opacity 120ms ease;
+}
+
+/* The navbar and drawer keep their glass look without extra bounce. */
+.navbar {
+    transition:
+        background 420ms var(--bc-ios-smooth),
+        backdrop-filter 420ms var(--bc-ios-smooth),
+        box-shadow 420ms var(--bc-ios-smooth),
+        border-color 420ms ease;
+}
+
+.nav-drawer {
+    transition:
+        opacity 360ms ease,
+        transform 620ms var(--bc-ios-spring),
+        backdrop-filter 420ms ease;
+}
+
+/* Respect the device's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    body {
+        animation: none !important;
+    }
+
+    body::after {
+        display: none !important;
+        animation: none !important;
+    }
+
+    .bc-card-reveal.is-visible {
+        animation: none !important;
+    }
+
+    button,
+    .btn,
+    a.btn,
+    .cart-btn,
+    .nav-whatsapp,
+    .nav-hamburger,
+    .categoryBTN,
+    .btn-add-cart,
+    .bc-add-cart-btn,
+    .bc-send-order,
+    .product-card,
+    .featured-card {
+        transition-duration: .01ms !important;
+    }
+}
+
+
+/* =========================================================
+   GLOBAL BALLOON-BOUNCE ON SCROLL
+   Elements gently rise, overshoot, wobble and settle as they
+   enter the viewport. Uses native scroll-driven animations.
+   ========================================================= */
+
+@keyframes bcBalloonScrollBounce {
+    0% {
+        opacity: .45;
+        transform: translate3d(0, 46px, 0) scale(.94);
+    }
+    42% {
+        opacity: 1;
+        transform: translate3d(0, -13px, 0) scale(1.025);
+    }
+    60% {
+        transform: translate3d(0, 7px, 0) scale(.99);
+    }
+    76% {
+        transform: translate3d(0, -4px, 0) scale(1.008);
+    }
+    90% {
+        transform: translate3d(0, 2px, 0) scale(.998);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* Main page blocks and common content elements */
+@supports (animation-timeline: view()) {
+    main > *,
+    main section > *,
+    section > .container > *,
+    section > .row > *,
+    .container > .row > *,
+    .product-grid > *,
+    .products-grid > *,
+    .category-grid > *,
+    .categories-grid > *,
+    .featured-grid > *,
+    .product-card,
+    .featured-card,
+    .category-card,
+    .feature-card,
+    .service-card,
+    .info-card,
+    .testimonial-card,
+    .review-card,
+    .section-title,
+    .section-heading,
+    .hero-content,
+    .hero-text,
+    .banner-content,
+    .promo-card,
+    .bc-card-reveal,
+    .bc-section-reveal {
+        animation-name: bcBalloonScrollBounce;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 88%;
+    }
+}
+
+/* Keep the motion soft on small screens and accessible preferences. */
+@media (max-width: 600px) {
+    @supports (animation-timeline: view()) {
+        main > *,
+        main section > *,
+        section > .container > *,
+        .product-grid > *,
+        .products-grid > *,
+        .category-grid > *,
+        .categories-grid > *,
+        .product-card,
+        .featured-card,
+        .category-card,
+        .feature-card,
+        .section-title,
+        .section-heading,
+        .hero-content,
+        .hero-text,
+        .promo-card {
+            animation-range: entry 0% entry 96%;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @supports (animation-timeline: view()) {
+        main > *,
+        main section > *,
+        section > .container > *,
+        .product-grid > *,
+        .products-grid > *,
+        .category-grid > *,
+        .categories-grid > *,
+        .product-card,
+        .featured-card,
+        .category-card,
+        .feature-card,
+        .section-title,
+        .section-heading,
+        .hero-content,
+        .hero-text,
+        .promo-card,
+        .bc-card-reveal,
+        .bc-section-reveal {
+            animation: none !important;
+        }
+    }
+}
+
+
+/* =========================================================
+   STRONGER BOUNCE FOR LOWER-PAGE / PRODUCT CARDS
+   Each card gets its own balloon-like entrance as it scrolls
+   into view. These selectors cover common grid/card names.
+   ========================================================= */
+@keyframes bcLowerCardBalloon {
+    0%   { opacity: .35; transform: translate3d(0, 72px, 0) scale(.90); }
+    38%  { opacity: 1;   transform: translate3d(0, -17px, 0) scale(1.035); }
+    55%  { transform: translate3d(0, 9px, 0) scale(.985); }
+    70%  { transform: translate3d(0, -6px, 0) scale(1.012); }
+    84%  { transform: translate3d(0, 3px, 0) scale(.996); }
+    100% { opacity: 1;   transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@supports (animation-timeline: view()) {
+    .product-grid > *,
+    .products-grid > *,
+    .products-container > *,
+    .product-list > *,
+    .featured-grid > *,
+    .category-grid > *,
+    .categories-grid > *,
+    .product-card,
+    .product-item,
+    .product-box,
+    .shop-card,
+    .featured-card,
+    .category-card,
+    .bc-card-reveal {
+        animation: bcLowerCardBalloon 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 72%;
+        will-change: transform, opacity;
+    }
+}
+
+/* Main content receives the live stretch values from the jelly JS below. */
+main,
+#mainContent,
+.main-content,
+.page-content {
+    transform-origin: 50% 0%;
+    backface-visibility: hidden;
+    scale: 1 var(--bc-jelly-scale, 1);
+    rotate: var(--bc-jelly-rotate, 0deg);
+    will-change: scale, rotate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main,
+    #mainContent,
+    .main-content,
+    .page-content {
+        transform: none !important;
+        will-change: auto !important;
+    }
+}
