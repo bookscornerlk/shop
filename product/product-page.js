@@ -345,16 +345,12 @@ async function loadSingleProduct() {
                 : 0;
 
 
-        // ====================================================
-        // Main Product
-        // ====================================================
+       
+// ====================================================
+// MAIN PRODUCT — PREMIUM WARM MINIMAL DESIGN
+// ====================================================
 
-
-        // ====================================================
-        // MAIN PRODUCT — PREMIUM WARM MINIMAL DESIGN
-        // ====================================================
-
-        productWrapper.innerHTML = `
+productWrapper.innerHTML = `
 
     <section class="bc-product-view">
 
@@ -363,10 +359,11 @@ async function loadSingleProduct() {
 
             <div class="bc-product-image-shell">
 
-                ${hasDiscount
-                ? `<span class="bc-product-discount">${discount}% OFF</span>`
-                : ""
-            }
+                ${
+                    hasDiscount
+                    ? `<span class="bc-product-discount">${discount}% OFF</span>`
+                    : ""
+                }
 
                 <img
                     class="bc-product-image"
@@ -424,26 +421,28 @@ async function loadSingleProduct() {
                         Rs. ${product.price.toLocaleString()}
                     </span>
 
-                    ${hasDiscount
-                ? `
+                    ${
+                        hasDiscount
+                        ? `
                             <span class="bc-old-price">
                                 Rs. ${oldPrice.toLocaleString()}
                             </span>
                         `
-                : ""
-            }
+                        : ""
+                    }
 
                 </div>
 
-                ${hasDiscount
-                ? `
+                ${
+                    hasDiscount
+                    ? `
                         <span class="bc-saving-text">
                             You save Rs.
                             ${(oldPrice - product.price).toLocaleString()}
                         </span>
                     `
-                : ""
-            }
+                    : ""
+                }
 
             </div>
 
@@ -454,10 +453,11 @@ async function loadSingleProduct() {
                 <h3>About this product</h3>
 
                 <p>
-                    ${product.description
-                ? esc(product.description)
-                : `Discover ${esc(product.nameEn)} at Books Corner.`
-            }
+                    ${
+                        product.description
+                        ? esc(product.description)
+                        : `Discover ${esc(product.nameEn)} at Books Corner.`
+                    }
                 </p>
 
             </div>
@@ -528,8 +528,9 @@ async function loadSingleProduct() {
 
     <div class="bc-product-bottom-line"></div>
 
-`;
 
+
+        `;
 
 
         // ====================================================
@@ -637,16 +638,17 @@ async function loadSingleProduct() {
                                     class="product-card"
                                 >
 
-                                    ${prodDiscount
-                                    ? `
+                                    ${
+                                        prodDiscount
+                                            ? `
                                                 <span
                                                     class="discount-label"
                                                 >
                                                     ${prodDiscount}% OFF
                                                 </span>
                                               `
-                                    : ""
-                                }
+                                            : ""
+                                    }
 
 
                                     <a
@@ -708,8 +710,9 @@ async function loadSingleProduct() {
                                                 ${prod.price.toLocaleString()}
                                             </span>
 
-                                            ${prodOld > prod.price
-                                    ? `
+                                            ${
+                                                prodOld > prod.price
+                                                    ? `
                                                         <span
                                                             class="price-old"
                                                         >
@@ -719,8 +722,8 @@ async function loadSingleProduct() {
                                                             </del>
                                                         </span>
                                                       `
-                                    : ""
-                                }
+                                                    : ""
+                                            }
 
                                         </div>
 
