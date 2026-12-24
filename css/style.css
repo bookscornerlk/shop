@@ -821,7 +821,9 @@ h4 {
 
 .hero-content {
     color: #fff;
+    margin-top: 0px;
 }
+
 
 .hero-eyebrow {
     display: inline-flex;
@@ -928,6 +930,7 @@ h4 {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-top: -1000px;
 }
 
 /* Hero Polaroid Scatter */
@@ -2910,6 +2913,14 @@ h4 {
         margin-left: auto;
     }
 
+    .hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0px;
+}
+
 
 
     .nav-link {
@@ -4144,6 +4155,7 @@ section:not(.hero)::before {
     .hero-copy,
     .hero-polaroids {
         transform: none !important;
+        margin-top: -50px;
     }
 
     .product-card:hover,
