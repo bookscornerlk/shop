@@ -171,3 +171,74 @@ if (hamburger && drawer) {
 
     backdrop.addEventListener("click", closeDrawer);
 }
+
+/* =========================================
+   BOOKS CORNER - JELLY SCROLL EFFECT
+========================================= */
+
+(() => {
+  "use strict";
+
+  function initJellyScroll() {
+    const page = document.querySelector(
+      "main, #mainContent, .main-content, .page-content"
+    );
+
+    if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let lastY = window.scrollY;
+    let lastTime = performance.now();
+    let velocity = 0;
+    let frame = 0;
+
+    const clamp = (value, min, max) =>
+      Math.max(min, Math.min(max, value));
+
+    function animateJelly(now) {
+      const elapsed = Math.max(1, now - lastTime);
+      const currentY = window.scrollY;
+      const delta = currentY - lastY;
+
+      const instantVelocity = delta / elapsed;
+      velocity = velocity * 0.68 + instantVelocity * 0.32;
+
+      const strength = clamp(Math.abs(velocity) * 0.012, 0, 0.025);
+      const tilt = clamp(velocity * 0.10, -0.22, 0.22);
+
+      page.style.setProperty(
+        "--bc-jelly-scale",
+        (1 + strength).toFixed(4)
+      );
+
+      page.style.setProperty(
+        "--bc-jelly-rotate",
+        tilt.toFixed(3) + "deg"
+      );
+
+      lastY = currentY;
+      lastTime = now;
+
+      if (Math.abs(velocity) > 0.008 || strength > 0.0005) {
+        frame = requestAnimationFrame(animateJelly);
+      } else {
+        page.style.setProperty("--bc-jelly-scale", "1");
+        page.style.setProperty("--bc-jelly-rotate", "0deg");
+        frame = 0;
+      }
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!frame) {
+        lastY = window.scrollY;
+        lastTime = performance.now();
+        frame = requestAnimationFrame(animateJelly);
+      }
+    }, { passive: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initJellyScroll);
+  } else {
+    initJellyScroll();
+  }
+})();
