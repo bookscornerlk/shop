@@ -45,6 +45,43 @@ document.addEventListener('DOMContentLoaded', () => {
         revealObserver.observe(el);
     });
 
+    // ── Product cards: one-time subtle scroll reveal ─────
+    // Observe cards after they are rendered, including AJAX-loaded products.
+    const productCardObserver = ('IntersectionObserver' in window)
+        ? new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('bc-product-visible');
+                observer.unobserve(entry.target); // animate once only
+            });
+        }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' })
+        : null;
+
+    function prepareProductCards(root = document) {
+        const cards = [];
+        if (root.matches && root.matches('.product-card')) cards.push(root);
+        if (root.querySelectorAll) cards.push(...root.querySelectorAll('.product-card'));
+        cards.forEach((card, index) => {
+            if (card.classList.contains('bc-product-scroll-in')) return;
+            card.classList.add('bc-product-scroll-in');
+            // Small stagger only; no spring, bounce, or repeated animation.
+            card.style.setProperty('--bc-card-delay', `${(index % 4) * 45}ms`);
+            if (productCardObserver) productCardObserver.observe(card);
+            else card.classList.add('bc-product-visible');
+        });
+    }
+
+    prepareProductCards();
+    const productGrid = document.querySelector('#productsGridContainer, #productsGrid, .products-grid, .product-grid');
+    if (productGrid && 'MutationObserver' in window) {
+        const cardMutationObserver = new MutationObserver(records => {
+            records.forEach(record => record.addedNodes.forEach(node => {
+                if (node.nodeType === 1) prepareProductCards(node);
+            }));
+        });
+        cardMutationObserver.observe(productGrid, { childList: true, subtree: true });
+    }
+
     // ── Cart badge sync ──────────────────────────────────
     updateCartBadge();
 
