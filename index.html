@@ -665,25 +665,7 @@
             transform: translate3d(0, 0, 0) scale(1);
         }
 
-        /* Mobile - don't animate the generated product grid */
-        @media (max-width: 767px) {
-            #productsGridContainer .product-card {
-                opacity: 1 !important;
-                transform: none !important;
-                visibility: visible !important;
-                transition: none !important;
-            }
-        }
-
-        @media (max-width: 767px) {
-
-            #productsGridContainer .product-card {
-                opacity: 1;
-                transform: translateY(0);
-                visibility: visible;
-            }
-
-        }
+        /* Product-card reveal is handled by the one-time observer in main.js. */
 
         /* =========================================
    SCROLL REVEAL SAFETY FIX
@@ -726,6 +708,13 @@
     <script>window.BC = { base: '', siteUrl: 'https://bookscorner.lk/' };</script>
 
     <script type="module" src="https://liquidglass.dev/lib/components.js"></script>
+
+<style id="bc-product-card-scroll-fix">
+.product-card.reveal { opacity:0 !important; transform:translate3d(0,12px,0) scale(.99) !important; transition:opacity 420ms ease-out, transform 520ms cubic-bezier(.22,1,.36,1) !important; animation:none !important; will-change:opacity,transform; }
+.product-card.reveal.visible { opacity:1 !important; transform:translate3d(0,0,0) scale(1) !important; animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .product-card.reveal, .product-card.reveal.visible { opacity:1 !important; transform:none !important; transition:none !important; animation:none !important; } }
+</style>
+
 </head>
 
 <body>
