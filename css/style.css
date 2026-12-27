@@ -5639,3 +5639,97 @@ main,
         will-change: auto !important;
     }
 }
+
+
+/* =========================================================
+   BOOKS CORNER — PRODUCT CARD ONLY: SUBTLE SCROLL REVEAL
+   Overrides the previous balloon / scroll-timeline effects.
+   ========================================================= */
+.product-card.reveal {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(.99);
+    transition: opacity 420ms ease-out, transform 520ms cubic-bezier(.22, 1, .36, 1);
+    animation: none !important;
+    will-change: opacity, transform;
+}
+.product-card.reveal.visible {
+    opacity: 1 !important;
+    transform: translate3d(0, 0, 0) scale(1) !important;
+    animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .product-card.reveal,
+    .product-card.reveal.visible {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+/* =========================================================
+   FINAL OVERRIDE — calm, one-time product-card entrance
+   ========================================================= */
+.product-card,
+.product-card.reveal,
+.product-card.bc-card-reveal,
+.product-grid > .product-card,
+.products-grid > .product-card,
+#productsGridContainer .product-card {
+    animation: none !important;
+    scroll-timeline: none !important;
+    will-change: auto !important;
+}
+.product-card.bc-product-scroll-in {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 380ms ease-out, transform 460ms cubic-bezier(.22, .72, .24, 1);
+    transition-delay: var(--bc-card-delay, 0ms);
+    backface-visibility: hidden;
+}
+.product-card.bc-product-scroll-in.bc-product-visible {
+    opacity: 1 !important;
+    transform: translate3d(0, 0, 0) !important;
+}
+/* Keep the cards responsive and animated on mobile too. */
+@media (max-width: 767px) {
+    #productsGridContainer .product-card.bc-product-scroll-in {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+        transition: opacity 380ms ease-out, transform 460ms cubic-bezier(.22, .72, .24, 1);
+        transition-delay: var(--bc-card-delay, 0ms);
+    }
+    #productsGridContainer .product-card.bc-product-scroll-in.bc-product-visible {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .product-card.bc-product-scroll-in,
+    .product-card.bc-product-scroll-in.bc-product-visible {
+        opacity: 1 !important; transform: none !important; transition: none !important;
+    }
+}
+
+
+/* FIX: prevent the first product row from being animated twice by
+   its parent section/container. Keep the subtle product-card reveal. */
+@supports (animation-timeline: view()) {
+    main > *,
+    main section > *,
+    section > .container > *,
+    section > .row > *,
+    .container > .row > *,
+    .product-grid > *,
+    .products-grid > *,
+    .category-grid > *,
+    .categories-grid > *,
+    .featured-grid > * {
+        animation: none !important;
+    }
+}
+.bc-section-reveal {
+    animation: none !important;
+    transform: none !important;
+}
