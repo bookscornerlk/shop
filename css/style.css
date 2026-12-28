@@ -867,7 +867,7 @@ h4 {
 }
 
 .hero-title-si {
-    font-size: 30px;
+    font-size: 35px;
     font-weight: 700;
     line-height: 1.5;
 }
@@ -879,7 +879,7 @@ h4 {
 
 .hero-title-en {
     font-family: "Playfair Display", serif;
-    font-size: 25px;
+    font-size: 30px;
     font-weight: 700;
     line-height: 1.15;
     color: #fff;
@@ -934,7 +934,7 @@ h4 {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: -1000px;
+    margin-top: -760px;
 }
 
 /* Hero Polaroid Scatter */
