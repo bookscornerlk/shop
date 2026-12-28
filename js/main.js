@@ -22,6 +22,34 @@ if (whatsappBtn) {
 
 
 
+// First Letter Reading Packages — expand details inside the existing card.
+// Event delegation keeps this working with the current Swiper carousel.
+document.addEventListener("click", (event) => {
+    const button = event.target.closest(".bc-package-readmore");
+    if (!button) return;
+
+    const card = button.closest(".featured-slide");
+    if (!card) return;
+
+    const details = card.querySelector(".bc-package-details");
+    if (!details) return;
+
+    const isOpening = !card.classList.contains("bc-package-expanded");
+    card.classList.toggle("bc-package-expanded", isOpening);
+    button.setAttribute("aria-expanded", String(isOpening));
+    details.setAttribute("aria-hidden", String(!isOpening));
+
+    const label = button.querySelector(".bc-package-readmore-text");
+    if (label) label.textContent = isOpening ? "Read Less" : "Read More";
+
+    // Recalculate the existing carousel after the card height changes.
+    const swiperElement = card.closest(".featured-swiper");
+    if (swiperElement && swiperElement.swiper) {
+        requestAnimationFrame(() => swiperElement.swiper.update());
+    }
+});
+
+
 
 document.addEventListener('DOMContentLoaded', () => {
 
